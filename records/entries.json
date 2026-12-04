@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-11-27T05:04:34.341222+00:00",
+  "updated_at_utc": "2026-12-04T06:24:40.150679+00:00",
   "entries": [
     {
       "id": "fish-async-decode",
@@ -843,6 +843,18 @@
       "pr": null,
       "archive_url": "https://github.com/EddieTzy/sglang-omni/tree/20d4259f2ead6206f3cdfa40de554c014d09229d/benchmarks/drama3_sm120_codebook_sampler",
       "result": "C4 吞吐 +5.75%，RTF −5.44%；C16 吞吐 +2.83%，首包 P95 两轮均值 327 → 588 ms。英文 WER 接近，音色相似度点估计两档均下降。"
+    },
+    {
+      "id": "fireredtts3-campp-segment-gate",
+      "project": "sglang-omni",
+      "model": "FireRedTTS3 Base",
+      "component": "CAM++ 分段门控",
+      "status": "实验已归档",
+      "branch": "perf/fireredtts3-campp-segment-gate",
+      "head_commit": "9f9188b3eeb1645cc57942ef41f1ae11cbf96785",
+      "result": "三段真实录音的完整参考编码耗时分别降低 0.09%、5.58%、7.31%，节省约 0.04–3.74 ms。",
+      "details": "https://github.com/EddieTzy/sglang-omni/tree/9f9188b3eeb1645cc57942ef41f1ae11cbf96785/benchmarks/fireredtts3-campp-segment-gate",
+      "pr": null
     }
   ],
   "workflow_categories": [
