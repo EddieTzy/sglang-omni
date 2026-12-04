@@ -1,5 +1,7 @@
 # EddieTzy 推理优化与贡献记录
 
+每次开 PR 前参照[本人 PR 评审检查表](https://github.com/EddieTzy/vllm-omni/blob/docs/contribution-log/records/pr-lessons.md)，按本项目和改动范围选取适用项。
+
 [2026-12-04 实验记录](records/2026-12-04-experiments.md)
 
 按状态查看进展，再按框架、模型和优化位置定位证据。代码分支已推送、PR 已创建、PR 已合并是三个不同状态；实现完成也不等于性能收益成立。
