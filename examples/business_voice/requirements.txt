@@ -1,0 +1,6 @@
+aiortc
+av
+httpx
+msgpack
+numpy
+uvicorn
