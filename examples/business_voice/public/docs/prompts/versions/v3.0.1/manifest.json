@@ -1,0 +1,11 @@
+{
+  "version": "3.0.2",
+  "released_on": "2026-11-20",
+  "rules": "versions/v3.0.1/performance_rules.txt",
+  "tasks": {
+    "chat": "versions/v3.0.0/realtime_chat.txt",
+    "replay": "versions/v3.0.0/replay_director.txt"
+  },
+  "instruction_language": "en",
+  "change": "English translation only; rules, output contracts, request count, and history handling are unchanged."
+}

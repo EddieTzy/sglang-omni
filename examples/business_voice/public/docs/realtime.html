@@ -1,0 +1,506 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>实时语音 · Grok + Drama3</title><style>
+:root{font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#21382c;background:#e6ece5}*{box-sizing:border-box}body{margin:0}main{width:min(900px,100%);height:100dvh;margin:auto;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;background:#f4f6f0}header{padding:19px 24px;background:#fcfdf8;border-bottom:1px solid #d6dfd2}h1{font-size:21px;margin:0 0 4px}header a{color:#42634b;text-decoration:none;font-size:13px}.subtitle{color:#6b7d6b;font-size:12px}.controls{padding:14px 24px;border-bottom:1px solid #d6dfd2;display:grid;gap:10px}.buttons{display:flex;gap:9px;flex-wrap:wrap;align-items:center}button,textarea{font:inherit}button{border:1px solid #c5d5c0;border-radius:8px;background:#fff;padding:8px 13px;color:#2b5639;cursor:pointer}button.primary{background:#2c7146;color:white;border-color:#2c7146}button:disabled{opacity:.5;cursor:default}label{font-size:13px;color:#5d735e}input{accent-color:#327648}.metrics{display:flex;gap:15px;flex-wrap:wrap;color:#6c7a68;font-size:12px}#status{font-size:13px;color:#326440}.error{color:#a24e35!important}#feed{overflow:auto;padding:20px 24px}.message{max-width:85%;margin:0 0 19px;white-space:pre-wrap;overflow-wrap:anywhere}.message p{margin:0;padding:12px 15px;background:white;border-radius:4px 13px 13px 13px;border:1px solid #dce3d6}.message.user{margin-left:auto}.message.user p{background:#d7ebc9;border-radius:13px 4px 13px 13px}.who{font-size:11px;color:#6b8069;margin:0 2px 4px}.message.user .who{text-align:right}.intro{color:#7c8a76;text-align:center;margin:55px 0;font-size:14px}footer{border-top:1px solid #d6dfd2;padding:12px 24px;background:#fcfdf8;font-size:12px;color:#72816e}details{font-size:12px}summary{cursor:pointer}textarea{width:100%;resize:vertical;min-height:65px;border:1px solid #cddbc7;border-radius:6px;padding:8px;background:white}#events{font:11px/1.5 monospace;white-space:pre-wrap;max-height:100px;overflow:auto;background:#eaf0e5;padding:8px;margin:6px 0}.level{width:65px;height:6px;background:#dbe5d3;border-radius:5px;overflow:hidden;display:inline-block}.level i{display:block;width:0;height:100%;background:#478456}button:focus-visible,a:focus-visible{outline:2px solid #3b8757;outline-offset:3px}@media(max-width:600px){header,.controls,footer{padding:13px 14px}#feed{padding:17px 12px}.message{max-width:94%}.buttons{gap:6px}button{font-size:13px;padding:8px 10px}.metrics{gap:8px}h1{font-size:19px}}
+</style></head><body><main>
+<header><a href="/docs/half_duplex.html">‹ 返回半双工 Demo</a><h1>实时语音</h1><div class="subtitle">Whisper Base → Grok 4.3 导演 → Drama3 自部署 · 情绪参考 · 可打断级联</div></header>
+<section class="controls"><div class="buttons"><label>后端 <select id="backend"><option value="classic">原版</option><option value="omni">新版 Omni</option><option value="rtc">WebRTC 版</option></select></label><button id="start" class="primary">开始通话</button><button id="end" disabled>结束通话</button><button id="interrupt" disabled>打断回复</button><button id="enableSound" hidden>开启声音</button><button id="commit" disabled>说完了</button><label><input id="auto" type="checkbox" checked>自动判断说完</label><label><input id="speakerGuard" type="checkbox">外放防回录</label><span class="level" aria-label="麦克风音量"><i id="level"></i></span></div>
+<div id="guardHint" class="subtitle"></div><div id="status" role="status">检查会话服务…</div><div class="metrics"><span id="asrMetric">识别：—</span><span id="llmMetric">首段就绪：—</span><span id="ttsMetric">首段就绪至首音频：—</span><span id="audioMetric">判停至首音频：—</span></div>
+<div class="subtitle" id="playbackStatus" role="status"></div><div class="subtitle" id="aecStatus">回声消除：通话时检查实际配置</div><div class="buttons"><label>音色 <select id="speaker"><option value="M00A">男声 M00A</option><option value="F00A">女声 F00A</option></select></label><label>口吻 <select id="style"><option value="auto">Grok 自动选择</option></select></label><label>参考 <select id="reference"><option value="emotion">跟随所选情绪</option><option value="ordinary">固定日常平静</option></select></label></div><details><summary>角色与通话要求</summary><textarea id="instructions" aria-label="通话提示词">You are a warm, natural voice companion. Keep spoken replies concise for a live call. Respond in the user's language.</textarea></details></section>
+<div id="feed"><div id="intro" class="intro">点击“开始通话”并允许麦克风。<br>外放时可点“打断回复”后说话。</div></div>
+<footer><span id="vadHint">自动判停需 800 ms 静音，以上计时从判停后开始。ASR 当前按整句转写。戴耳机时可关闭外放防回录，直接插话。</span><details><summary>连接事件</summary><pre id="events"></pre></details></footer>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const businessVoice=document.documentElement.dataset.businessVoice==='true';
+const cloudVoice=document.documentElement.dataset.voice==='cloud';
+const wechatAudio=(businessVoice||cloudVoice)&&/MicroMessenger/i.test(navigator.userAgent);
+const backend=$('backend');
+const useRtc=()=>backend.value==='rtc',useOmni=()=>backend.value==='omni';
+if(businessVoice){
+ const homeLink=document.querySelector('header a');
+ homeLink.href='/';
+ homeLink.textContent='‹ 返回 Demo 首页';
+ backend.querySelector('[value="classic"]').remove();
+ backend.querySelector('[value="omni"]').textContent='WebSocket';
+ backend.value='omni';
+ document.querySelector('.subtitle').textContent='Grok Voice → Drama3 自部署 · 情绪参考 · 可打断';
+ $('vadHint').textContent='自动判停需 0.5 秒静音。戴耳机时可关闭外放防回录，直接插话。';
+}
+let rtcPeer=null,rtcEvents=null;
+let directOutput=false;
+let playbackBus=null,playbackElement=null,playbackSender=null,playbackReceiver=null,playbackReady=false,playbackBlocked=false,playbackRetry=null;
+const pendingAudio=[];let pendingAudioSeconds=0;
+let socket=null,context=null,stream=null,processor=null,input=null,mute=null,connected=false,sequence=0,attempt=0,nextPlayTime=0,playStart=null,playedSeconds=0,itemId=null,replyActive=false,userMessage=null,assistantMessage=null,speechStoppedAt=null,transcribedAt=null,firstTextAt=null,firstAudioAt=null,resampleTail=new Float32Array(),resamplePosition=0;
+const sources=new Set();
+let playingResponse=null,discardedResponse=null;
+// Keep the receive track and server clock running while speaker leakage decays.
+const echoTailMs=500;
+let guardUntil=0;
+const mediaPlaying=new Set();
+const guard=$('speakerGuard');
+guard.checked=/MicroMessenger/i.test(navigator.userAgent) &&
+ (/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+function updateGuardHint(){
+ $('guardHint').textContent=guard.checked?'外放保护已开启：播放时暂停收音，点“打断回复”后说话。':'可直接插话；外放声音被识别时，请开启“外放防回录”。';
+}
+guard.onchange=updateGuardHint;
+updateGuardHint();
+function echoTail(){guardUntil=Math.max(guardUntil,performance.now()+echoTailMs)}
+function suppressMic(){
+ return guard.checked&&(sources.size>0||mediaPlaying.size>0||performance.now()<guardUntil);
+}
+function protectMedia(player){
+ player.addEventListener('play',()=>mediaPlaying.add(player));
+ for(const event of ['ended','pause','error','emptied']){
+  player.addEventListener(event,()=>{if(mediaPlaying.delete(player))echoTail()});
+ }
+}
+function listeningStatus(){
+ return guard.checked?'正在外放。要插话，请点“打断回复”。':'正在播放，也在听；可以直接插话。';
+}
+function status(text,error=false){$('status').textContent=text;$('status').classList.toggle('error',error)}
+function buttons(busy){backend.disabled=busy;for(const id of ['speaker','style','reference','instructions'])$(id).disabled=busy;$('start').disabled=busy;$('end').disabled=!busy;$('interrupt').disabled=!connected;$('commit').disabled=!connected||useRtc()||(!cloudVoice&&$('auto').checked);for(const id of rtcSwitches)if(useRtc())$(id).disabled=true;if(useOmni())for(const id of ['speaker','style','reference'])$(id).disabled=true}
+// Compare elapsed times only. Client and GPU wall clocks need not be synchronized.
+let micTrace=null,serverTimingLine=null;
+const roundTimings=new Map(),segmentTimings=new Map(),pcmTiming=new WeakMap();
+function timingLine(words){
+ const line=document.createElement('div');line.className='subtitle stageTiming';
+ words.parentElement.append(line);return line;
+}
+function showTimes(line,fields){
+ if(line)line.textContent=fields.filter(([,n])=>Number.isFinite(n)).map(([name,n])=>name+' '+Math.round(n)+' ms').join(' · ');
+}
+function drawRound(r){
+ showTimes(r.line,[['云端提交至转写返回',r.asr]]);
+}
+function drawSegment(m){
+ showTimes(m.line,[['提交至请求回复',m.request_wait_ms],['Grok 请求至本句就绪',m.plan_ms],['合成前排队',m.queue_ms],
+  ['Drama3 首块',m.tts_ms],['云端提交至发包',m.server_total_ms]]);
+}
+function send(event){
+ if(rtcEvents?.readyState==='open'){
+  if(['response.cancel','session.close'].includes(event.type))rtcEvents.send(JSON.stringify({event_id:crypto.randomUUID(),...event}));
+  return;
+ }
+ if(socket?.readyState!==WebSocket.OPEN)return;
+ if(cloudVoice&&event.type==='cloud.speech.start'){
+  micTrace=crypto.randomUUID();event.trace_id=micTrace;
+  roundTimings.set(micTrace,{lastVoice:performance.now()});
+ }
+ if(cloudVoice&&event.type==='input_audio_buffer.commit'){
+  const r=roundTimings.get(micTrace);
+  if(r){r.sent=performance.now();r.wait=r.sent-r.lastVoice;drawRound(r)}
+ }
+ socket.send(JSON.stringify({event_id:crypto.randomUUID(),...event}));
+}
+function log(event){if(['response.output_audio.delta','sglang.input_audio.accepted','sglang.input_audio.drained'].includes(event.type))return;const lines=$('events').textContent.split('\n').filter(Boolean);lines.push(new Date().toLocaleTimeString()+' '+event.type+(event.code?' ['+event.code+']':'')+(event.error?.message?' · '+event.error.message:''));$('events').textContent=lines.slice(-28).join('\n')}
+function message(role,text){$('intro').hidden=true;const box=document.createElement('article');box.className='message '+role;const who=document.createElement('div');who.className='who';who.textContent=role==='user'?'我':'Grok · Drama3';const words=document.createElement('p');words.textContent=text;box.append(who,words);$('feed').append(box);bottom();return words}
+let replyRecording=null;
+let activeReplay=null;
+function captureReplyAudio(bytes){
+ if(!bytes.length)return;
+ if(!replyRecording){
+  if(!assistantMessage)assistantMessage=message('assistant','');
+  replyRecording={bubble:assistantMessage.parentElement,parts:[],size:0};
+ }
+ replyRecording.parts.push(bytes);
+ replyRecording.size+=bytes.byteLength;
+}
+function finishReplyAudio(partial=false){
+ if(!replyRecording)return;
+ const {bubble,parts,size}=replyRecording;
+ replyRecording=null;
+ const header=new ArrayBuffer(44),view=new DataView(header);
+ function tag(offset,text){for(let i=0;i<text.length;i++)view.setUint8(offset+i,text.charCodeAt(i))}
+ tag(0,'RIFF');view.setUint32(4,36+size,true);tag(8,'WAVE');tag(12,'fmt ');
+ view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);
+ view.setUint32(24,24000,true);view.setUint32(28,48000,true);view.setUint16(32,2,true);view.setUint16(34,16,true);
+ tag(36,'data');view.setUint32(40,size,true);
+ const replay=document.createElement('audio');
+ replay.controls=true;replay.preload='metadata';replay.className='replyReplay';replay.style.maxWidth='100%';
+ replay.src=URL.createObjectURL(new Blob([header,...parts],{type:'audio/wav'}));
+ const label=document.createElement('div');
+ label.textContent=partial?'重放回复（已收到的部分）':'重放回复';
+ replay.setAttribute('aria-label',label.textContent);
+ protectMedia(replay);
+ replay.onplay=()=>{
+  if(activeReplay&&activeReplay!==replay)activeReplay.pause();
+  activeReplay=replay;
+  if(!replyActive&&sources.size){
+   for(const source of sources){try{source.stop()}catch{}}
+   echoTail();sources.clear();nextPlayTime=context?.currentTime||0;
+  }
+ };
+ replay.onpause=()=>{if(activeReplay===replay)activeReplay=null};
+ bubble.append(label,replay);
+}
+function showPerformance(words,plan){
+ const box=words.closest('article');
+ const details=document.createElement('details'),summary=document.createElement('summary');
+ summary.textContent='第 '+(plan.segment_index||1)+' 段表演 · '+plan.label+' · '+plan.speaker+(plan.silent?' · 无声动作':'');details.append(summary);
+ for(const [label,value] of [['意图',plan.intent],['整体语气',plan.direction],['校验',plan.fallback]]){if(value){const line=document.createElement('div');line.textContent=label+'：'+value;details.append(line)}}
+ if(!plan.silent){const title=document.createElement('div');title.textContent='实际送入 TTS 的文本';const code=document.createElement('pre');code.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';code.textContent=plan.tts_input;details.append(title,code);
+ const ref=plan.reference,label=document.createElement('div');label.textContent='本轮参考：'+ref.label+' · '+ref.scene+' · '+ref.variant;
+ const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=ref.reference;audio.style.maxWidth='100%';
+ protectMedia(audio);
+ const transcript=document.createElement('div');transcript.textContent=ref.transcript;details.append(label,audio,transcript)}
+ box.append(details);
+}
+async function loadReferenceStyles(){
+ const response=await fetch('/references/half_duplex/scenes/active.json');if(!response.ok)throw Error('参考音频目录加载失败');
+ const bank=await response.json();for(const entry of bank.filter(item=>item.speaker==='M00A')){const option=document.createElement('option');option.value=entry.style;option.textContent=entry.label;$('style').append(option)}
+}
+function bottom(){$('feed').scrollTop=$('feed').scrollHeight}
+function clearAudio(cancelServer=false){
+ finishReplyAudio(true);
+ const heard=playStart===null||!context?0:Math.max(0,Math.min(playedSeconds*1000,(context.currentTime-playStart)*1000));
+ if((cancelServer||sources.size||replyActive)&&playingResponse)discardedResponse=playingResponse;
+ if(cancelServer&&(replyActive||useRtc()))send({type:'response.cancel'});
+ if(!useOmni()&&itemId&&playedSeconds>0)send({type:'conversation.item.truncate',item_id:itemId,content_index:0,audio_end_ms:Math.floor(heard)});
+ if(sources.size)echoTail();
+ pendingAudio.length=0;pendingAudioSeconds=0;for(const source of sources){try{source.stop()}catch{}}sources.clear();nextPlayTime=context?.currentTime||0;playStart=null;playedSeconds=0;
+}
+function soundBlocked(reason){
+ playbackBlocked=true;$('enableSound').hidden=false;$('playbackStatus').textContent='声音被浏览器暂停，请点“开启声音”继续播放。';
+ log({type:'playback.blocked',error:{message:reason}});
+}
+function canPlay(){return playbackReady&&context?.state==='running'&&(directOutput||!playbackElement?.paused)}
+function flushAudio(){
+ if(!canPlay())return;
+ playbackBlocked=false;$('enableSound').hidden=true;$('playbackStatus').textContent='声音已开启';
+ while(pendingAudio.length){const buffer=pendingAudio.shift();pendingAudioSeconds-=buffer.duration;
+  const source=context.createBufferSource();source.buffer=buffer;source.connect(directOutput?context.destination:playbackBus);
+  const start=Math.max(context.currentTime+0.025,nextPlayTime);if(playStart===null)playStart=start;nextPlayTime=start+buffer.duration;playedSeconds+=buffer.duration;sources.add(source);source.onended=()=>{if(sources.delete(source)&&!sources.size){echoTail();if(guard.checked&&connected&&!replyActive)status('回复播放完毕，可以说话。')}};source.start(start);
+  const timing=pcmTiming.get(buffer);if(timing){timing.play=performance.now()-timing.arrival+(start-context.currentTime)*1000;drawSegment(timing)}
+ }
+ pendingAudioSeconds=0;
+}
+function resumePlayback(){
+ if(!context||!playbackElement)return Promise.resolve();
+ const activeContext=context,player=playbackElement;
+ // Call both APIs before awaiting anything, including from the recovery button's gesture.
+ let deadline;
+ const timeout=new Promise(resolve=>{deadline=setTimeout(()=>{if(context===activeContext)soundBlocked('Audio activation timed out');resolve(false)},2500)});
+ const activated=Promise.all([activeContext.resume(),directOutput?Promise.resolve():player.play()]).then(()=>true).catch(error=>{if(context===activeContext)soundBlocked(error.name+': '+error.message);return false});
+ return Promise.race([activated,timeout]).then(active=>{
+  if(context!==activeContext||playbackElement!==player)return;
+  if(wechatAudio&&playbackReady&&activeContext.state==='running'&&(!active||player.paused)){
+   directOutput=true;player.onpause=null;player.pause();flushAudio();
+  }else if(active&&canPlay())flushAudio();else if(playbackReady&&!playbackBlocked)soundBlocked('Audio output did not become active');
+ }).finally(()=>clearTimeout(deadline));
+}
+function retryPlayback(){
+ if(playbackRetry)return;
+ playbackRetry=resumePlayback().finally(()=>{playbackRetry=null});
+}
+function playAudio(base64,measurement){
+ if(!context)return;
+ const bytes=Uint8Array.from(atob(base64),c=>c.charCodeAt(0)),view=new DataView(bytes.buffer),count=Math.floor(bytes.length/2);
+ if(activeReplay)activeReplay.pause();
+ captureReplyAudio(bytes);
+ const buffer=context.createBuffer(1,count,24000),channel=buffer.getChannelData(0);for(let i=0;i<count;i++)channel[i]=view.getInt16(i*2,true)/32768;
+ if(measurement)pcmTiming.set(buffer,measurement);
+ if(pendingAudioSeconds+buffer.duration>60){soundBlocked('Pending audio exceeded 60 seconds');status('待播放语音过多，请开启声音或打断回复。',true);return}
+ pendingAudio.push(buffer);pendingAudioSeconds+=buffer.duration;
+ if(canPlay())flushAudio();else{soundBlocked('Received audio while output is paused');retryPlayback()}
+}
+function primePlayback(){
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextClass)throw Error('当前浏览器不支持实时音频，请使用系统浏览器打开。');
+ directOutput=false;
+ if(wechatAudio&&navigator.audioSession){try{navigator.audioSession.type='play-and-record'}catch{}}
+ context=new AudioContextClass({latencyHint:'interactive'});playbackReady=false;playbackBlocked=false;
+ playbackBus=context.createMediaStreamDestination();
+ playbackElement=document.createElement('audio');playbackElement.autoplay=true;playbackElement.playsInline=true;playbackElement.setAttribute('playsinline','');playbackElement.setAttribute('webkit-playsinline','');playbackElement.setAttribute('aria-hidden','true');playbackElement.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none';document.body.append(playbackElement);
+ playbackElement.srcObject=playbackBus.stream;
+ const activeContext=context,player=playbackElement;
+ context.onstatechange=()=>{if(context===activeContext&&connected&&activeContext.state!=='running')soundBlocked('AudioContext '+activeContext.state)};
+ player.onpause=()=>{if(playbackElement===player&&connected)soundBlocked('Media element paused')};
+ player.onerror=()=>{if(playbackElement===player)soundBlocked('Media element error '+(player.error?.code||''))};
+ // Start audio synchronously in the original tap, before fetch or microphone permission.
+ const unlocked=resumePlayback();
+ const silence=context.createBufferSource();silence.buffer=context.createBuffer(1,128,context.sampleRate);silence.connect(context.destination);silence.start();
+ return unlocked;
+}
+async function preparePlayback(){
+ // A local WebRTC receive track provides the microphone AEC with a playback reference.
+ if(!playbackBus||!playbackElement)throw Error('音频尚未初始化。');
+ if(wechatAudio){
+  // Retain the exact stream and media element activated in the user's first tap.
+  playbackReady=true;await resumePlayback();return;
+ }
+ playbackSender=new RTCPeerConnection({iceServers:[]});playbackReceiver=new RTCPeerConnection({iceServers:[]});
+ const sender=playbackSender,receiver=playbackReceiver,player=playbackElement;
+ const pendingSender=[],pendingReceiver=[];
+ sender.onicecandidate=event=>{if(event.candidate){if(receiver.remoteDescription)receiver.addIceCandidate(event.candidate).catch(()=>{});else pendingReceiver.push(event.candidate)}};
+ receiver.onicecandidate=event=>{if(event.candidate){if(sender.remoteDescription)sender.addIceCandidate(event.candidate).catch(()=>{});else pendingSender.push(event.candidate)}};
+ const playing=new Promise((resolve,reject)=>{
+  const deadline=setTimeout(()=>reject(Error('本机音频播放参考连接超时，请重试。')),8000);
+  receiver.ontrack=event=>{player.srcObject=event.streams[0]||new MediaStream([event.track]);playbackReady=true;resumePlayback().finally(()=>{clearTimeout(deadline);resolve()})};
+ });
+ // Attach a rejection handler immediately while SDP negotiation is in progress.
+ playing.catch(()=>{});
+ for(const track of playbackBus.stream.getTracks())sender.addTrack(track,playbackBus.stream);
+ await sender.setLocalDescription(await sender.createOffer());await receiver.setRemoteDescription(sender.localDescription);
+ for(const candidate of pendingReceiver.splice(0))await receiver.addIceCandidate(candidate);
+ await receiver.setLocalDescription(await receiver.createAnswer());await sender.setRemoteDescription(receiver.localDescription);
+ for(const candidate of pendingSender.splice(0))await sender.addIceCandidate(candidate);
+ await playing;
+}
+async function configureMicrophone(microphone){
+ const track=microphone.getAudioTracks()[0],modes=track.getCapabilities?.().echoCancellation||[];
+ let requested='true';
+ if(modes.includes('all')){
+  try{await track.applyConstraints({echoCancellation:{exact:'all'},noiseSuppression:true,autoGainControl:true});requested='all'}
+  catch(error){if(error.name!=='OverconstrainedError'&&error.name!=='NotSupportedError')throw error;await track.applyConstraints({echoCancellation:true,noiseSuppression:true,autoGainControl:true})}
+ }
+ const settings=track.getSettings();
+ const enabled=settings.echoCancellation===true||typeof settings.echoCancellation==='string';
+ $('aecStatus').textContent='回声消除：'+(enabled?'浏览器已开启':'浏览器未确认开启')+(wechatAudio?' · 手机播放 · 降噪：':' · WebRTC 播放参考 · 降噪：')+(settings.noiseSuppression?'开启':'未确认');
+ log({type:'microphone.settings',error:{message:JSON.stringify({echoCancellation:settings.echoCancellation??null,requested,noiseSuppression:settings.noiseSuppression??null,autoGainControl:settings.autoGainControl??null,sampleRate:settings.sampleRate??null,playbackReference:'local-webrtc'})}});
+}
+function pcm16(samples,rate){
+ const joined=new Float32Array(resampleTail.length+samples.length);joined.set(resampleTail);joined.set(samples,resampleTail.length);const ratio=rate/16000,output=[];let position=resamplePosition;
+ while(position+1<joined.length){const index=Math.floor(position),fraction=position-index;output.push(joined[index]*(1-fraction)+joined[index+1]*fraction);position+=ratio;}
+ const keep=Math.min(Math.floor(position),Math.max(0,joined.length-1));resampleTail=joined.slice(keep);resamplePosition=position-keep;
+ const bytes=new Uint8Array(output.length*2),view=new DataView(bytes.buffer);for(let i=0;i<output.length;i++){const sample=Math.max(-1,Math.min(1,output[i]));view.setInt16(i*2,sample<0?sample*32768:sample*32767,true)}return bytes;
+}
+// Batch about one server audio unit per message; three 48 kHz capture callbacks
+// otherwise each trigger their own WebSocket append and acknowledgement.
+const inputBatchBytes=6400;
+let inputParts=[],inputBytes=0;
+function resetInputBatch(){inputParts=[];inputBytes=0}
+function flushInputBatch(){
+ if(!inputBytes)return;
+ const batch=new Uint8Array(inputBytes);
+ let offset=0;
+ for(const part of inputParts){batch.set(part,offset);offset+=part.length}
+ resetInputBatch();
+ send({type:'input_audio_buffer.append',audio:btoa(String.fromCharCode(...batch)),sglang:{seq:sequence++}});
+}
+let cloudResetTurn=()=>{};
+function startCapture(){
+ if(processor)return;input=context.createMediaStreamSource(stream);processor=context.createScriptProcessor(4096,1,1);mute=context.createGain();mute.gain.value=0;
+ let lastSuppressed=false,congested=false,utterance=false,quietMs=0,onsetMs=0,preRoll=[],noise=0.003;
+ const resetTurn=()=>{utterance=false;quietMs=0;onsetMs=0;preRoll=[]};
+ cloudResetTurn=resetTurn;
+ processor.onaudioprocess=event=>{
+  if(!connected||socket?.readyState!==WebSocket.OPEN)return;
+  const samples=event.inputBuffer.getChannelData(0);
+  const suppressed=suppressMic();
+  // Drop interpolation history at both edges so no sample crosses the gate.
+  if(lastSuppressed!==suppressed){if(suppressed)resetInputBatch();else flushInputBatch();resampleTail=new Float32Array();resamplePosition=0;lastSuppressed=suppressed}
+  const captured=suppressed?new Float32Array(samples.length):samples;
+  let energy=0;
+  for(const sample of captured)energy+=sample*sample;
+  $('level').style.width=Math.min(100,Math.sqrt(energy/captured.length)*500)+'%';
+  const bytes=pcm16(captured,context.sampleRate);
+  if(socket.bufferedAmount>64*1024){
+   if(!congested)status('上行网络积压，暂停发送新录音。',true);
+   resetInputBatch();congested=true;return
+  }
+  if(congested){if(socket.bufferedAmount>16*1024)return;congested=false;status('网络已恢复，可以说话。')}
+  if(cloudVoice){
+   const ms=1000*samples.length/context.sampleRate;
+   const rms=Math.sqrt(energy/samples.length);
+   const voiced=!suppressed&&rms>Math.max(0.009,noise*3);
+   if(!utterance&&!voiced&&!suppressed)noise=0.97*noise+0.03*Math.min(rms,0.015);
+   onsetMs=voiced?onsetMs+ms:0;
+   if(!utterance){
+    preRoll.push(bytes);if(preRoll.length>4)preRoll.shift();
+    if(onsetMs<130)return;
+    if(document.documentElement.dataset.speechGate!=='silero'&&(replyActive||sources.size||pendingAudio.length)){
+     clearAudio(true);log({type:'local.voice_interrupt'});
+    }
+    utterance=true;quietMs=0;
+    send({type:'cloud.speech.start'});
+    for(const packet of preRoll){inputParts.push(packet);inputBytes+=packet.length}
+    preRoll=[];flushInputBatch();return;
+   }
+   if(voiced&&roundTimings.has(micTrace))roundTimings.get(micTrace).lastVoice=performance.now();
+   quietMs=voiced?0:quietMs+ms;
+   if($('auto').checked&&quietMs>=500){
+    flushInputBatch();send({type:'input_audio_buffer.commit'});resetTurn();return;
+   }
+  }
+  inputParts.push(bytes);inputBytes+=bytes.length;
+  if(inputBytes>=inputBatchBytes)flushInputBatch();
+ };
+ input.connect(processor);processor.connect(mute);mute.connect(context.destination);
+}
+function configure(){send({type:'session.update',session:{instructions:JSON.stringify({role_description:$('instructions').value,speaker:$('speaker').value,requested_reference:$('style').value,reference:$('reference').value}),output_modalities:['text','audio'],audio:{input:{turn_detection:$('auto').checked?{type:'server_vad',silence_duration_ms:businessVoice?500:800}:null}}}})}
+async function endCall(showStatus=true){
+ if(rtcPeer){send({type:'session.close'});rtcPeer.close();rtcPeer=null;rtcEvents=null;}
+ roundTimings.clear();segmentTimings.clear();micTrace=null;
+ resetInputBatch();cloudResetTurn();attempt++;connected=false;replyActive=false;playbackReady=false;clearAudio();playingResponse=null;discardedResponse=null;$('enableSound').hidden=true;$('playbackStatus').textContent='';playbackBlocked=false;playbackRetry=null;
+ for(const peer of [playbackSender,playbackReceiver]){if(peer){peer.onicecandidate=null;peer.ontrack=null;peer.close()}}playbackSender=null;playbackReceiver=null;
+ if(playbackElement){playbackElement.onpause=null;playbackElement.onerror=null;playbackElement.pause();playbackElement.srcObject=null;playbackElement.remove()}playbackElement=null;
+ if(playbackBus){playbackBus.stream.getTracks().forEach(track=>track.stop());playbackBus.disconnect()}playbackBus=null;if(processor){processor.disconnect();processor.onaudioprocess=null}processor=null;if(input)input.disconnect();input=null;if(mute)mute.disconnect();mute=null;if(stream)stream.getTracks().forEach(track=>track.stop());stream=null;
+ const current=socket;send({type:'session.close'});socket=null;try{current?.close(1000,'user_ended')}catch{}if(context){context.onstatechange=null;await context.close().catch(()=>{})}context=null;$('level').style.width='0';buttons(false);if(showStatus)status('通话已结束。');
+}
+async function checkRealtimeService(){
+ if(businessVoice){
+  const response=await fetch('/health',{cache:'no-store'});
+  if(!response.ok)throw Error('实时服务暂未就绪，请稍后重试。');
+  return response.json();
+ }
+ const local=await fetch('/api/realtime/config',{cache:'no-store'});
+ if(!local.ok)throw Error('当前端口运行的是旧版 Demo 后端，请重启这个端口的本地服务后刷新页面。');
+ const configuration=await local.json();if(configuration.proxy_version!==1)throw Error('本地实时转发版本不匹配，请重启本地服务。');
+ const response=await fetch('/api/realtime/status?backend='+backend.value,{cache:'no-store'});let result;
+ try{result=await response.json()}catch{throw Error('本地后端未返回有效的会话状态，请重启当前端口的服务。')}
+ if(!response.ok)throw Error('本地转发已就绪，B200 会话服务尚未就绪（可能未启动或仍在加载）。请稍后重试。');
+ return result;
+}
+function handleRealtimeEvent(value,onReady,retry=0){
+ log(value);
+   const round=roundTimings.get(value.trace_id);
+   if(value.type==='cloud.segment.timing'){
+    const key=value.response_id+'/'+value.part;
+    const m=segmentTimings.get(key)||{};
+    Object.assign(m,value);segmentTimings.set(key,m);drawSegment(m);return;
+   }
+   if(discardedResponse&&value.response_id===discardedResponse&&value.type.endsWith(".delta"))return;
+   if(value.type==='cloud.waiting'){connected=false;cloudResetTurn();resetInputBatch();clearAudio();replyActive=false;status('通话保持中，正在恢复语音服务…');return}
+   if(value.type==='cloud.keepalive')return;
+   if(value.type==='demo.server_timing'){
+    if(assistantMessage){
+     serverTimingLine??=timingLine(assistantMessage);
+     showTimes(serverTimingLine,[['服务端判停至转写',value.stop_to_asr_ms],['判停至首句',value.stop_to_text_ms],
+      ['首句至首块 PCM',value.text_to_pcm_ms],['判停至首块 PCM',value.stop_to_pcm_ms]]);
+    }
+    return;
+   }
+   if(value.type==='cloud.no_speech'){roundTimings.delete(value.trace_id);if(!replyActive&&!sources.size)status('正在听，可以说话。');return}
+   if(value.type==='session.created')configure();
+   else if(value.type==='session.updated'){onReady();status(retry?'已重新连接，新会话已开始，请再说一遍刚才的话。':'正在听，可以说话。')}
+   else if(value.type==='input_audio_buffer.speech_started'){if(sources.size||pendingAudio.length||replyActive)clearAudio();if(!cloudVoice||!round)userMessage=message('user','正在听…');speechStoppedAt=null;transcribedAt=null;firstTextAt=null;firstAudioAt=null;status('正在听…')}
+   else if(value.type==='input_audio_buffer.speech_stopped'){speechStoppedAt=performance.now();if(round){round.rtt=speechStoppedAt-round.sent;drawRound(round)}status('正在识别这一句…')}
+   else if(value.type==='conversation.item.input_audio_transcription.completed'){const text=value.transcript||value.text||'';if(round){if(!text.trim()){roundTimings.delete(value.trace_id);return}if(!round.words){round.words=message('user',text);round.line=timingLine(round.words)}round.words.textContent=text;round.asr=value.asr_ms;drawRound(round)}else if(!userMessage)userMessage=message('user',text);else userMessage.textContent=text;transcribedAt=performance.now();$('asrMetric').textContent='识别：'+(speechStoppedAt===null?'—':Math.round(transcribedAt-speechStoppedAt)+' ms');status('Grok 正在生成对白与表演指令…');bottom()}
+   else if(value.type==='response.created'){serverTimingLine=null;finishReplyAudio(true);playingResponse=value.response?.id||null;replyActive=true;userMessage=null;assistantMessage=null;itemId=null;playStart=null;playedSeconds=0;firstAudioAt=null;firstTextAt=null;}
+   else if(value.type==='response.output_item.added')itemId=value.item?.id||itemId;
+   else if(value.type==='response.output_text.delta'){if(firstTextAt===null){firstTextAt=performance.now();$('llmMetric').textContent='首段就绪：'+(transcribedAt===null?'—':Math.round(firstTextAt-transcribedAt)+' ms')}if(!assistantMessage)assistantMessage=message('assistant','');assistantMessage.textContent+=value.delta||'';if(value.sglang?.performance){
+     const plan=value.sglang.performance;showPerformance(assistantMessage,plan);
+     if(cloudVoice){
+      const key=value.response_id+'/'+plan.segment_index;
+      segmentTimings.set(key,{line:timingLine(assistantMessage)});
+     }
+    }bottom()}
+   else if(value.type==='response.output_audio.delta'){itemId=value.item_id||itemId;if(firstAudioAt===null){firstAudioAt=performance.now();$('ttsMetric').textContent='首段就绪至首音频：'+(firstTextAt===null?'—':Math.round(firstAudioAt-firstTextAt)+' ms');$('audioMetric').textContent='判停至首音频：'+(speechStoppedAt===null?'—':Math.round(firstAudioAt-speechStoppedAt)+' ms')}let m=null;
+    if(round&&value.part){
+     const key=value.response_id+'/'+value.part;m=segmentTimings.get(key);
+     if(m){Object.assign(m,value);delete m.delta;m.arrival=performance.now();m.received=m.arrival-round.sent;drawSegment(m)}
+    }
+    playAudio(value.delta,m);status(playbackBlocked?'回复语音已收到，点“开启声音”播放。':listeningStatus())}
+   else if(value.type==='response.output_audio.done'){finishReplyAudio(Boolean(discardedResponse&&discardedResponse===value.response_id))}
+   else if(value.type==='response.done'){finishReplyAudio(value.response?.status_details?.reason==='interrupted');replyActive=false;if(value.response?.status_details?.reason==='interrupted'){clearAudio();status('已打断，正在听…')}else if(useRtc())status('回复已生成，可以继续说话。');else if(guard.checked&&sources.size)status(listeningStatus());else status(playbackBlocked?'回复已生成，点“开启声音”播放。':firstAudioAt===null?'本轮为无声动作，继续说话即可。':'回复已生成，继续说话即可。')}
+   else if(value.type==='output_audio_buffer.cleared'&&useRtc()){replyActive=false;status('已打断，可以继续说话。')}
+   else if(value.type==='session.closed'){endCall()}
+   else if(value.type==='error'){status(value.error?.message||'会话错误',true);endCall(false)}
+}
+
+async function openRtc(current){
+ const peer=rtcPeer=new RTCPeerConnection();
+ const events=rtcEvents=peer.createDataChannel('events');
+ const deadline=setTimeout(()=>{
+  if(rtcPeer===peer&&!connected){status('WebRTC 连接超时。',true);endCall(false)}
+ },22000);
+ events.onmessage=event=>{
+  if(rtcPeer!==peer)return;
+  handleRealtimeEvent(JSON.parse(event.data),()=>{
+   clearTimeout(deadline);connected=true;buttons(true);
+  });
+ };
+ peer.onconnectionstatechange=()=>{
+  if(['failed','closed'].includes(peer.connectionState)&&rtcPeer===peer){
+   clearTimeout(deadline);status('WebRTC 连接已关闭。',true);endCall(false);
+  }
+ };
+ peer.ontrack=event=>{
+  if(rtcPeer!==peer)return;
+  playbackElement.srcObject=new MediaStream([event.track]);
+  playbackReady=true;resumePlayback();
+ };
+ for(const track of stream.getAudioTracks())peer.addTrack(track,stream);
+ await peer.setLocalDescription(await peer.createOffer());
+ if(peer.iceGatheringState!=='complete')await new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>{peer.removeEventListener('icegatheringstatechange',done);reject(Error('等待 ICE 候选超时。'))},10000);
+  function done(){
+   if(peer.iceGatheringState!=='complete')return;
+   clearTimeout(timer);peer.removeEventListener('icegatheringstatechange',done);resolve();
+  }
+  peer.addEventListener('icegatheringstatechange',done);done();
+ });
+ if(current!==attempt)return;
+ const response=await fetch('/v1/realtime/call',{method:'POST',headers:voiceRequestHeaders(),
+  body:JSON.stringify({...peer.localDescription.toJSON(),instructions:$('instructions').value})});
+ const answer=await response.json();
+ if(!response.ok)throw Error(answer.detail||'WebRTC 建连失败。');
+ if(current===attempt)await peer.setRemoteDescription({type:answer.type,sdp:answer.sdp});
+}
+function voiceRequestHeaders(){return {'Content-Type':'application/json'}}
+
+function openRealtimeSocket(current,retry){
+  socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+(!businessVoice&&useOmni()?'/v1/realtime/omni':'/v1/realtime'));status('连接实时会话…');
+  const active=socket;
+  const handshakeTimer=setTimeout(()=>{
+   if(active===socket&&!connected)recover('连接超时');
+  },15000);
+  function recover(reason){
+   clearTimeout(handshakeTimer);
+   if(active!==socket||current!==attempt)return;
+   socket=null;connected=false;clearAudio();replyActive=false;
+   itemId=null;playingResponse=null;discardedResponse=null;
+   assistantMessage=null;userMessage=null;
+   speechStoppedAt=null;transcribedAt=null;firstTextAt=null;firstAudioAt=null;
+   cloudResetTurn();resetInputBatch();sequence=0;resampleTail=new Float32Array();resamplePosition=0;
+   try{active.close()}catch{}
+   if(!cloudVoice&&retry>=3){status(reason+'，请重新开始通话。',true);endCall(false);return}
+   buttons(true);status(reason+'，正在重连（'+(retry+1)+(cloudVoice?'）…':'/3）…'));
+   setTimeout(()=>{if(current===attempt)openRealtimeSocket(current,retry+1)},[1000,4000,10000][Math.min(retry,2)]);
+  }
+  active.onmessage=event=>{
+   if(active===socket)handleRealtimeEvent(JSON.parse(event.data),()=>{
+    clearTimeout(handshakeTimer);connected=true;buttons(true);startCapture();
+   },retry);
+  };
+  active.onerror=()=>{if(active===socket)log({type:'connection.error'})};
+  active.onclose=event=>{
+   clearTimeout(handshakeTimer);
+   if(active!==socket)return;
+   log({type:'connection.closed',code:event.code,error:{message:event.reason||'连接已关闭'}});
+   const reason='实时连接已关闭（'+event.code+'）';
+   if(cloudVoice||[1006,1001,1011,1012,1013].includes(event.code)){recover(reason);return}
+   status(reason+(event.reason?'：'+event.reason:''),event.code!==1000);endCall(false);
+  };
+}
+$('start').onclick=async()=>{
+ const current=++attempt;buttons(true);status('检查实时服务…');
+ try{
+  const unlocked=primePlayback();
+  await Promise.all([useRtc()?Promise.resolve():checkRealtimeService(),referenceStylesReady,unlocked]);if(current!==attempt)return;status('等待麦克风权限…');
+  if(!navigator.mediaDevices?.getUserMedia)throw Error('请使用 localhost 或 HTTPS 地址打开页面。');
+  const microphone=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  if(current!==attempt){microphone.getTracks().forEach(track=>track.stop());return}stream=microphone;
+  if(useRtc()){status('连接 WebRTC…');assistantMessage=null;userMessage=null;await openRtc(current);return}
+  await resumePlayback();await preparePlayback();if(current!==attempt)return;await configureMicrophone(microphone);sequence=0;resampleTail=new Float32Array();resamplePosition=0;userMessage=null;assistantMessage=null;itemId=null;nextPlayTime=0;
+  openRealtimeSocket(current,0);
+ }catch(error){if(current!==attempt)return;status(error.name==='NotAllowedError'?'麦克风权限未开启。':error.message,true);await endCall(false)}
+};
+$('enableSound').onclick=()=>{resumePlayback()};
+$('end').onclick=()=>endCall();$('interrupt').onclick=()=>{const hadMedia=mediaPlaying.size>0;for(const audio of mediaPlaying)audio.pause();if(!useRtc()&&!replyActive&&!sources.size&&!pendingAudio.length&&!hadMedia){status('当前没有正在播放的回复。');return}clearAudio(true);status('已请求打断，继续说话即可。')};$('commit').onclick=()=>{flushInputBatch();cloudResetTurn();speechStoppedAt=performance.now();status('正在识别这一句…');send({type:'input_audio_buffer.commit'})};$('auto').onchange=()=>{buttons(Boolean(socket));if(connected)configure()};window.addEventListener('pagehide',()=>{attempt++;connected=false;stream?.getTracks().forEach(track=>track.stop());try{socket?.close();rtcPeer?.close()}catch{}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&connected)retryPlayback()});
+document.addEventListener('WeixinJSBridgeReady',()=>{if(context)retryPlayback()},{once:true});
+const rtcSwitches=['auto','speakerGuard','speaker','style','reference'];
+function updateRtcSettings(){
+ for(const id of rtcSwitches)$(id).disabled=useRtc();
+ if(useRtc())status('WebRTC 使用服务端自动判停和固定参考音色。');
+ else if(useOmni())for(const id of ['speaker','style','reference'])$(id).disabled=true;
+}
+backend.addEventListener('change',()=>{updateRtcSettings();if(!cloudVoice&&!useRtc())checkRealtimeService()
+ .then(()=>status('实时服务就绪，点击开始通话。')).catch(error=>status(error.message,true))});
+const referenceStylesReady=loadReferenceStyles();referenceStylesReady.catch(error=>status(error.message,true));
+const initialBackend=backend.value;
+if(businessVoice)updateRtcSettings();
+checkRealtimeService().then(()=>{if(!$('start').disabled&&backend.value===initialBackend)status('实时服务就绪，点击开始通话。')})
+ .catch(error=>{if(!$('start').disabled&&backend.value===initialBackend)status(error.message,true)});
+</script></body></html>

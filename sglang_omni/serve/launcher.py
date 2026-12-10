@@ -696,6 +696,7 @@ async def run_server(
     tts_batch_max_items: int = DEFAULT_TTS_BATCH_MAX_ITEMS,
     enable_speech_sse_named_events: bool = False,
     skip_server_warmup: bool = False,
+    application_setup: Callable[[FastAPI], None] | None = None,
 ) -> None:
     """Start the pipeline and run the OpenAI server.
 
@@ -834,6 +835,10 @@ async def run_server(
                 audio_chunking=pipeline_config.resolved_audio_chunking,
                 interleaved_output=type(pipeline_config).interleaved_output,
             )
+            if application_setup is not None:
+                application_setup(app)
+            else:
+                pass
             profiler_dir = os.environ.get("SGLANG_TORCH_PROFILER_DIR")
             profiler_ctl = ProfilerControlClient(mp_runner.stage_control_endpoints)
             mount_profiler_routes(app, profiler_ctl, profiler_dir)
@@ -989,6 +994,7 @@ def launch_server(
     tts_batch_max_items: int = DEFAULT_TTS_BATCH_MAX_ITEMS,
     enable_speech_sse_named_events: bool = False,
     skip_server_warmup: bool = False,
+    application_setup: Callable[[FastAPI], None] | None = None,
 ) -> None:
     """Blocking helper: start the pipeline and OpenAI-compatible server.
 
@@ -1042,6 +1048,7 @@ def launch_server(
             tts_batch_max_items=tts_batch_max_items,
             enable_speech_sse_named_events=enable_speech_sse_named_events,
             skip_server_warmup=skip_server_warmup,
+            application_setup=application_setup,
         )
         previous_handler = signal.getsignal(signal.SIGTERM)
         if (

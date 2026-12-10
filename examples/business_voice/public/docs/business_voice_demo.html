@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omni 语音 Demo</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#26382f;background:#e6ece6}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:800px;margin:32px auto;padding:24px;border-radius:16px;background:#fbfcf9}
+nav,form,.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+a{color:#2b6647}
+h1{margin:.4em 0}
+button,input,select,textarea{font:inherit;padding:.5em .7em;border:1px solid #b5c6b7;border-radius:7px}
+button{background:#276447;color:white;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+textarea{width:100%;resize:vertical}
+[role=status]{min-height:1.5em}
+#messages{padding:0;list-style:none}
+#messages li{padding:.6em .9em;margin:.5em 0;background:#eaf1e7;border-radius:10px;white-space:pre-wrap}
+#messages audio,#live{display:block;width:100%;margin-top:.5em}
+@media(max-width:850px){main{margin:0;border-radius:0}}
+</style>
+<script type="module" src="/docs/business_voice_demo.js"></script>
+</head>
+<body>
+<main>
+<nav><a href="/docs/half_duplex.html">半双工</a><a href="/docs/realtime.html">全双工</a></nav>
+<h1 id="title">Omni 语音 Demo</h1>
+<p id="status" role="status"></p>
+<section id="half" hidden>
+<form id="text-turn">
+<label for="text">输入文本</label>
+<textarea id="text" rows="2" maxlength="1800" required></textarea>
+<button type="submit">发送文本</button>
+<button id="record" type="button">开始录音</button>
+</form>
+</section>
+<section id="full" hidden>
+<div class="controls">
+<label>传输 <select id="transport"><option value="rtc">WebRTC</option><option value="ws">WebSocket</option></select></label>
+<button id="start">开始通话</button>
+<button id="interrupt" disabled>打断回复</button>
+<button id="end" disabled>结束通话</button>
+</div>
+<audio id="live" autoplay playsinline controls hidden></audio>
+</section>
+<ul id="messages" aria-label="对话记录"></ul>
+</main>
+</body>
+</html>

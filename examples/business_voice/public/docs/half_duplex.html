@@ -1,0 +1,1399 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#edf1ed"><title>陪伴聊天 · Drama3 调试</title>
+<style>
+:root{font:16px/1.55 "DM Sans","PingFang SC","Microsoft YaHei",sans-serif;color:#21312b;background:#dce4dd}*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100dvh}button,input,textarea,select{font:inherit;color:inherit}button,summary{cursor:pointer}button{border:0;background:transparent}a{color:#32664b}button:disabled,select:disabled{opacity:.5;cursor:default}button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid #278252;outline-offset:2px}main{width:min(100%,820px);height:min(900px,96dvh);display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#f0f2ef;border:1px solid #bdccc0;border-radius:18px;overflow:hidden;box-shadow:0 12px 60px #223d2b13}
+header{display:flex;align-items:center;gap:12px;padding:13px 20px;border-bottom:1px solid #d5ded6;background:#fafbf8}header a{text-decoration:none;font-size:25px;line-height:1}h1{font-size:18px;letter-spacing:.02em;margin:0}.sub{font-size:12px;color:#647268}.spacer{flex:1}.debugMode{font-size:11px;letter-spacing:.08em;color:#387151}.debugMode:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#4f9a65;margin-right:5px}.settings{background:white;border:1px solid #d6e0d7;border-radius:8px;padding:5px 10px;font-size:14px}
+#feed{overflow:auto;overscroll-behavior:contain;padding:20px clamp(12px,4vw,40px);scrollbar-width:thin}#empty{height:100%;display:grid;align-content:center;justify-items:center;color:#64746a;text-align:center}.mark,.avatar.bot{background:#295a46;color:white}.mark{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;margin-bottom:12px}.wave{display:inline-flex;align-items:center;gap:3px;height:22px}.wave i{display:block;width:3px;height:10px;background:currentColor;border-radius:4px}.wave i:nth-child(2){height:17px}.wave i:nth-child(3){height:22px}.wave i:nth-child(4){height:13px}#empty p{margin:3px 0;font-size:14px}
+.turn{margin:0 0 20px}.stamp{text-align:center;color:#6c7970;font:11px/2 monospace;margin:6px 0 12px}.msg{display:flex;gap:9px;align-items:flex-start;margin:10px 0;min-width:0}.msg.me{flex-direction:row-reverse}.avatar{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;flex:none;margin-top:1px;font-size:12px}.avatar.me{background:#c8dcbc;color:#34503c}.avatar.bot .wave{transform:scale(.65)}.content{min-width:0;max-width:min(85%,585px);display:grid;justify-items:start;gap:4px}.me .content{justify-items:end}.bubble{border-radius:3px 13px 13px 13px;background:white;padding:9px 13px;box-shadow:0 1px 2px #26372c0b;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;max-width:100%}.me .bubble{background:#a6e98a;border-radius:13px 3px 13px 13px}.who{font-size:11px;color:#596a5e}.bubble p{margin:0}.voice{display:flex;gap:8px;align-items:center;color:#25573c;font-size:13px;padding:2px 0}.voice+.words{border-top:1px solid #57745324;margin-top:7px;padding-top:6px}.words{white-space:pre-wrap;overflow-wrap:anywhere}.bubble.pending{font-size:14px;color:#64746a}.fault{color:#9a3f2d}.trace{font-size:12px;color:#5e6b60;max-width:100%;min-width:0}.trace summary{overflow-wrap:anywhere}.trace[open]{width:100%}.trace section{background:#fafbf8;border:1px solid #d7e1d6;border-radius:8px;padding:9px;margin-top:5px;color:#39463d}.trace h3{font-size:12px;margin:0 0 5px;color:#234630}.trace p{margin:4px 0;overflow-wrap:anywhere}.trace pre,dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;background:#eef2eb;padding:7px;border-radius:5px;font:12px/1.5 monospace}.trace audio,dialog audio{width:100%;max-width:330px;height:36px}.trace details{margin-top:6px}.composer{background:#f9faf7;padding:7px clamp(12px,3vw,24px) max(13px,env(safe-area-inset-bottom));border-top:1px solid #d5ded6}.meta{display:flex;align-items:center;gap:8px;min-height:23px;font-size:12px;color:#5b6b60}.meta button{font-size:12px;text-decoration:underline}.entry{display:flex;align-items:center;gap:9px}.entry textarea,#mic{flex:1;min-width:0;resize:none;border:1px solid #d4dfd3;background:white;border-radius:9px;padding:10px 12px;line-height:22px;min-height:44px}.entry textarea{max-height:100px}.swap{font-size:14px;border:1px solid #bfcec1;border-radius:9px;padding:8px;background:#fff}.send{background:#227546;color:white;border-radius:9px;padding:10px 16px;font-size:15px}#mic{touch-action:none;user-select:none;-webkit-user-select:none;font-weight:600}#mic.held{background:#dbf1d4}
+dialog{color:inherit;width:min(460px,92vw);max-height:86dvh;overflow:auto;border:1px solid #d5ded6;border-radius:14px;padding:20px;background:#fbfcf9}dialog::backdrop{background:#12291eb0}dialog h2{margin:0;font-size:19px}dialog .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}dialog label{display:grid;gap:4px;margin:10px 0;font-size:13px}dialog select,dialog input{width:100%;border:1px solid #cddbcc;border-radius:6px;background:white;padding:7px}dialog details{margin:14px 0;font-size:14px}dialog p{font-size:13px}#clear{color:#8c4437}.end{border-top:1px solid #d5ded6;padding-top:12px}[hidden]{display:none!important}
+@media(max-width:690px){main{height:100dvh;border:none;border-radius:0}header{padding:10px 12px}.content{max-width:calc(100% - 39px)}.entry{gap:6px}.send{padding:10px 12px}#feed{padding:13px 10px}.debugMode{letter-spacing:0}}
+.audition{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.audition>div,#headerSource{border:1px solid #d5ded5;background:#f9fcf7;border-radius:8px;padding:3px 8px}.audition .voice,#headerSource .voice{font-size:12px}.stageText{color:#647268;font-style:italic}#headerSource:empty{display:none}
+
+header{flex-wrap:wrap}.replayBar{flex-basis:100%;display:flex;align-items:center;gap:10px;border-top:1px solid #d5ded6;padding-top:12px;margin-top:3px;font-size:13px}.replayBar select{flex:1;min-width:0;background:white;border:1px solid #cddbcc;border-radius:7px;padding:7px}.replayBar button{font-size:12px;color:#32664b;white-space:nowrap}.replayBar label{white-space:nowrap}
+
+main,header,#feed,.composer{min-width:0}main{max-width:100vw}.replayBar{min-width:0;flex-wrap:wrap}.replayBar select{flex:1 1 130px;width:130px}.replayAudioBar{min-width:0;flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px}.replayAudioBar select{flex:1 1 180px;min-width:0;max-width:100%;border:1px solid #cddbcc;background:white;border-radius:7px;padding:6px}.replayAudioBar .help{flex-basis:100%;margin:0;color:#647268;font-size:11px}.replayAudio{margin:10px 0 18px 39px;font-size:12px}.replayActions{display:flex;gap:8px;flex-wrap:wrap}.replayActions button,.replaySegment button{border:1px solid #cddbcc;border-radius:7px;background:#f9fcf7;padding:6px 9px;color:#32664b}.replaySegment{border:1px solid #d5ded6;border-radius:8px;background:#fafbf8;padding:10px;margin:9px 0;overflow-wrap:anywhere}.replaySegment.playing{border-color:#278252;background:#e2f0dc}.replaySegmentTitle{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}.replaySegment p{white-space:pre-wrap;margin:7px 0}.replayVoice{font-size:11px;border:1px solid #cddbcc;background:white;border-radius:5px;padding:3px}.replaySegment details{margin:5px 0}.replaySegment audio{width:100%}
+
+.replayAudio h3{font-size:14px;margin:0 0 4px;color:#25573c}.replayHint{margin:4px 0 10px;color:#647268}.ttsLine{border-left:3px solid #52996b;padding:7px 10px;background:#e7f1e2;border-radius:5px;white-space:pre-wrap;margin:7px 0}.ttsBadge{display:inline-block;font-size:11px;color:#3f6a48;background:#e7f1e2;border-radius:5px;padding:2px 7px;margin-right:7px}.ttsInput{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 monospace;background:#eef2eb;padding:9px;border-radius:5px;margin:5px 0}.ttsTake{border-top:1px solid #d5ded6;margin-top:10px;padding-top:8px}.ttsTake audio{display:block;width:100%;height:34px;margin:6px 0}.replaySource{font-size:12px;color:#647268}.replaySource>summary{cursor:pointer}.replaySource .words{font-size:13px;margin-top:10px}.replaySegment.messageOnly{background:#f1f1ee;border-color:#deded8}.messageOnly .ttsLine{background:#e9e9e4;border-color:#a1a69b}.replayCompare{display:flex;gap:8px;flex-wrap:wrap}
+
+.replayOriginals{flex-basis:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}.replayOriginals section{min-width:0;border:1px solid #d5ded6;border-radius:8px;background:#f9fcf7;padding:8px 10px}.replayOriginals strong{font-size:12px;color:#32664b}.replayOriginals audio{display:block;width:100%;height:32px;margin-top:5px}@media(max-width:450px){.replayOriginals{grid-template-columns:1fr;gap:6px}.replayOriginals section{padding:5px 8px}}
+.replaySource .words{color:#21312b;font-size:14px}.replayDirection{color:#32664b;background:#edf3e8;padding:7px 9px;border-radius:5px;font-size:12px}
+
+.replayModelRow{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;margin:10px 0 2px;padding-bottom:4px;align-items:stretch}.replayModelRow>.replayModelSlot{flex:1 0 185px;min-width:185px;padding:8px 10px;border-radius:8px}.replayModelSlot>strong{font-size:12px;display:block;color:#295a46}.replayModelSlot .ttsTake{border:0;margin:5px 0 0;padding:0}.replayModelSlot audio{min-width:165px;height:32px}.replayModelSlot small{font-size:11px;color:#647268}.replayInputDetails{font-size:12px;color:#647268}.ttsInput:before{content:attr(data-models);display:block;font:11px/1.5 system-ui;color:#647268;margin-bottom:5px}.replaySegment .ttsLine{background:transparent;border:0;padding:0;font-size:15px;color:#21312b}.replaySegment{background:#fff}.replayDirection{background:transparent;padding:0;color:#647268}.replaySegment details{font-size:12px}.replayAudio{margin-left:39px}.replaySegmentTitle{align-items:center}
+.replaySkippedStatus{display:block;margin-top:7px;color:#7a8077;font-size:12px}
+.replayImportPlaceholder{display:block;margin:7px 0;font-size:12px;color:#7a8077}
+.replayModelRow>.replayModelSlot{flex-basis:160px;min-width:160px;padding:8px}.replayModelSlot audio{min-width:0;width:100%}
+.seedTtsInput{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;max-width:100%;font:12px/1.65 monospace;margin:7px 0}.seedTtsAnalysis{margin-top:10px}.seedTtsAnalysis p{overflow-wrap:anywhere}
+
+.replayOriginalAnswer{margin:12px 0 16px 39px;border:1px solid #d5ded6;border-radius:9px;background:#fafbf8;padding:9px 12px;min-width:0}.replayOriginalAnswer>summary{font-size:12px;color:#647268}.replayOriginalAnswer .replayAudio{margin-left:0}.regeneration{margin:12px 0 25px 39px;min-width:0;padding:15px;border:1px solid #c7d8c5;border-radius:12px;background:#f9fcf7}.regenerationTitle{display:flex;align-items:center;justify-content:space-between;gap:10px}.regenerationTitle h3{margin:0;font-size:15px}.regenerationTitle span{font-size:11px;color:#647268}.regenerationControls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}.regenerationControls label{font-size:12px}.regenerationVoice{border:1px solid #cddbcc;border-radius:6px;background:white;padding:5px;font-size:12px}.regenerationGenerate{font-size:13px}.regenerationInputDetails{font-size:12px;margin-top:10px;color:#647268}.regenerationInput{width:100%;resize:vertical;min-height:80px;max-height:220px;padding:9px;margin-top:7px;border:1px solid #cddbcc;border-radius:7px;background:white;font:inherit;font-size:13px;line-height:1.6}.regenerationMeta{font-size:11px;color:#647268;margin:9px 0}.regenerationBubble{margin-top:12px}.regenerationBubble p+p{margin-top:9px}.regenerationActor{display:block;font-size:11px;font-weight:650;color:#526f59;margin:11px 0 3px}.regenerationActor:first-child{margin-top:0}.regenerationPerformance{font-size:12px;margin-top:10px;color:#526456}.regenerationPerformance pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;background:#edf2e9;border-radius:7px;padding:9px;font:12px/1.6 monospace}.regeneratedReply audio{width:100%;height:36px}.regenerationReference{margin:12px 0;padding:10px 12px;border:1px solid #d5ded6;border-radius:8px;background:#f0f5ec;font-size:12px;color:#526456}.regenerationReference strong{display:block;margin-bottom:7px}.regenerationReference p{margin:5px 0;white-space:pre-wrap}.regenerationReference audio{margin:4px 0}.regeneratedReply .fault{font-size:12px}@media(max-width:690px){.regeneration,.replayOriginalAnswer{margin-left:0}.regeneration{padding:12px}}
+.replayReferences{margin:12px 0;padding:10px 12px;border:1px solid #d5ded6;border-radius:8px;background:#f0f5ec;color:#526456;font-size:12px}.replayReferences>strong{font-size:12px}.replayReferenceAudio p{margin:6px 0}.replayReferenceAudio audio{width:100%;height:34px}.replayReferenceAudio details{margin-top:5px}.replayReferenceAudio details p{white-space:pre-wrap}
+
+/* Keep the replay workspace focused on the scrollable conversation. */
+.replayMode{font-size:14px;line-height:1.5}
+.replayMode main{width:min(1100px,calc(100vw - 24px));height:calc(100dvh - 24px);border-radius:12px}
+.replayMode header{padding:9px 16px;gap:6px 10px}
+.replayMode h1{font-size:16px}.replayMode .sub{font-size:11px}
+.replayMode .settings{font-size:12px;padding:4px 9px}
+.replayMode .replayBar{border:0;margin:0;padding:0;font-size:12px;gap:8px}
+.replayMode .replayBar select{padding:5px 8px;min-height:31px}
+#replayOptions{flex-basis:100%;min-width:0;width:100%;font-size:12px;color:#647268}
+#replayOptions>summary{padding:2px 0;cursor:pointer;list-style-position:inside}
+#replayCompactProgress{float:right;font-size:11px;color:#42674d;margin-left:12px}
+#replayOptions .replayAudioBar{max-height:min(250px,32dvh);overflow-y:auto;overscroll-behavior:contain;margin-top:7px;padding:5px 3px 6px 0;scrollbar-width:thin}
+.replayMode #feed{padding:12px 22px}
+.replayMode .content{max-width:min(90%,800px)}
+.replayMode .turn{margin-bottom:15px}.replayMode .stamp{margin:5px 0 8px}
+.replayMode .msg{margin:8px 0}.replayMode .bubble{padding:8px 11px}
+.replayMode .replaySegment .ttsLine,.replayMode .replaySource .words{font-size:14px}
+.replayMode .regeneration{padding:12px;margin-top:9px;margin-bottom:18px}
+.replayMode .regenerationTitle h3{font-size:14px}
+.replayMode .replayOriginalAnswer{margin-top:8px;margin-bottom:10px;padding:7px 10px}
+.replayMode .composer{padding:4px 18px 9px}
+.replayMode .meta{min-height:19px;font-size:11px}
+.replayMode .entry textarea,.replayMode #mic{min-height:37px;padding:7px 10px;line-height:21px}
+.replayMode .swap{padding:6px 8px;font-size:13px}.replayMode .entry>.send{padding:8px 13px;font-size:13px}
+@media(max-width:690px){
+ .replayMode main{width:100%;height:100dvh;border-radius:0}
+ .replayMode header{padding:8px 12px}.replayMode #feed{padding:10px 12px}
+ .replayMode .regeneration{margin-left:0}.replayMode .composer{padding:4px 12px max(8px,env(safe-area-inset-bottom))}
+ #replayCompactProgress{font-size:10px;margin-left:6px}
+}
+.regeneration:not([open]){padding:7px 10px;margin-top:8px;margin-bottom:12px}.regeneration>summary.regenerationTitle{display:list-item;list-style-position:inside;cursor:pointer;color:#526456}.regeneration>summary.regenerationTitle>strong{font-size:12px;font-weight:500}.regeneration>summary.regenerationTitle>span{float:right;font-size:11px}.regeneration[open]>summary.regenerationTitle{margin-bottom:12px}
+.directionInputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px}.directionInputs section{min-width:0;padding:9px;border:1px solid #d5e0d5;border-radius:8px}.directionInputs pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}
+.directionInputs.multiDirector{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.replayMode .content:has(.palaceModels){flex:1;max-width:calc(100% - 40px)}
+.replayMode .bubble:has(.palaceModels){width:100%;box-sizing:border-box}
+.directionInputs.multiDirector.palaceModels{grid-template-columns:repeat(3,minmax(0,1fr))}
+.palaceModels audio{width:100%;min-width:0}
+@media(max-width:720px){.directionInputs.multiDirector.palaceModels{grid-template-columns:repeat(3,minmax(220px,1fr));overflow-x:auto}}
+#replayOriginals{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#replayOriginals .voice{white-space:nowrap}#replayBar{flex-wrap:wrap}.modelTakeAudio{display:flex;align-items:center;gap:10px;width:100%;min-width:0}.modelTakeAudio audio{flex:1 1 0;min-width:0;width:0}.modelTakeAudio a{flex:0 0 auto;white-space:nowrap}
+</style></head><body><main>
+<header><a href="/" aria-label="返回实验主页">‹</a><div><h1>陪伴聊天</h1><div class="sub" id="subtitle">女声 F00A · 半双工</div></div><div class="spacer"></div><div id="headerSource"></div><span class="debugMode">调试模式</span><button class="settings" id="settings">设置</button><a href="/docs/realtime.html" class="settings" style="font-size:13px;line-height:1.5">实时通话</a><div id="replayBar" class="replayBar" hidden><label for="replayLang">会话语种</label><select id="replayLang" style="flex:0 1 6em;width:6em"><option value="zh">中文</option><option value="en">英文</option></select><label for="replaySelect">会话</label><select id="replaySelect" aria-label="选择已复现的会话"><option value="">选择已复现的会话…</option></select><button id="reloadReplay" type="button">重新载入</button><div id="replayOriginals" aria-label="原始音色试听"></div></div><div id="replayAudioBar" class="replayAudioBar" hidden><label for="replayModel">复现语音模型</label><select id="replayModel"><option value="drama3">Drama3 API · 按量计费</option><option value="elevenlabs">ElevenLabs v4 · 使用账户额度</option></select><button type="button" class="settings" id="replayAll" data-replay-action>▶ 从开场连续播放</button><button type="button" class="settings" id="replayCancel" hidden>停止</button><p class="help">AI 对白按人物分句播放；男角色暂共用 M00A，女角色共用 F00A，可逐句改选。旁白仅作导演依据，短信不朗读。首次播放会生成语音，再次播放读取本机缓存。</p></div></header>
+<div id="feed"><div id="openingRow" class="msg"><div class="avatar bot" aria-hidden="true">伴</div><div class="content"><small class="who">角色开场白</small><div class="bubble" id="openingText">你来啦。今天想和我聊点什么？</div></div></div><div hidden id="empty"><div class="mark" aria-hidden="true"><span class="wave"><i></i><i></i><i></i><i></i></span></div><p>发一条消息，或按住说话</p></div><div id="conversation"></div></div>
+<div class="composer"><div class="meta"><span id="status" role="status" aria-live="polite">可以发送消息</span><button id="stop" hidden>停止播放</button></div><div class="entry"><button class="swap" id="swap" aria-label="切换到语音输入">语音</button><textarea id="text" rows="1" maxlength="1800" aria-label="聊天输入" placeholder="输入消息…"></textarea><button id="mic" hidden>按住说话</button><button class="send" id="send">发送</button></div></div></main>
+<dialog id="panel"><div class="top"><h2>聊天设置</h2><button id="close" class="settings">完成</button></div>
+<label>输入方式<select id="mode"><option value="chat">酒馆角色聊天 · 文字或录音</option><option value="tavern">读出酒馆角色对白</option><option value="direct">直接试表演指令</option></select></label><label>角色设定<input id="character" maxlength="60" value="温和、自然的陪伴伙伴"></label>
+<label>新聊天开场白<input id="opening" maxlength="500" value="你来啦。今天想和我聊点什么？"></label>
+<label>克隆音色<select id="speaker"><option value="F00A">女声 · F00A</option><option value="M00A">男声 · M00A</option></select></label>
+<label>聊天接口<select id="chatBackend"><option value="classic">原版半双工</option><option value="business">新版语音接口 · 按句流式</option><option value="business-api">新版语音接口 · Drama3 API（付费）</option><option value="batch">新版语音接口 · 整段自部署</option><option value="batch-api">新版语音接口 · 整段 Drama3 API（付费）</option></select></label>
+<label>主 TTS 模型<select id="ttsModel"><option value="drama3-local">Drama3 自部署（默认）</option><option value="drama3">Drama3 API（付费）</option><option value="elevenlabs">ElevenLabs v4（付费）</option></select></label>
+<p id="elevenNote" hidden>ElevenLabs 使用当前角色原声对应的克隆音色，不上传情绪参考音频。</p>
+<label>参考口吻<select id="style"><option value="auto">根据对白自动选择</option></select></label>
+<label id="referenceWrap">Drama3 合成用的参考音频<select id="reference"><option value="emotion">对应口吻参考</option><option value="ordinary">使用日常平静口吻</option></select></label>
+<label id="langwrap">录音识别语言<select id="lang"><option value="auto">自动识别</option><option value="zh">中文</option><option value="en">英文</option></select></label>
+<details id="bank" class="library divider"><summary>试听 24 种参考口吻</summary><label>按当前音色试听<select id="preview"></select></label><label>参考场景<select id="previewScene"></select></label><audio id="refPlayer" controls preload="none"></audio><p class="help" id="refInfo"></p></details>
+<details class="divider"><summary>查看 Drama3 指令用法</summary><p class="help">可描述整句表演、在句中加入动作或停顿，也可用成对标签控制几个词。选择「直接试表演指令」即可原样合成。</p><pre>[affectionate] 你来了。[small laugh] 我刚才还在想，&lt;soft&gt;你什么时候会来。&lt;/soft&gt;</pre><a href="/docs/half_duplex_chat_prompt.md">查看聊天提示词</a> · <a href="/docs/half_duplex_drama3_prompt.txt">酒馆对白提取提示词</a></details><div class="end"><button id="clear">清空对话</button></div></dialog>
+<script src="/docs/unquote-review-index.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const businessVoice=document.documentElement.dataset.businessVoice==='true';
+const node=(type,text)=>{const e=document.createElement(type);if(text!==undefined)e.textContent=text;return e};
+let phase='idle', bank=[], history=[], active=null, capture=null, timer=null, objectURLs=[];
+let voiceMode=false,held=false,lastReference={};
+const replayMode=new URLSearchParams(location.search).get('replay')==='1';
+document.body.classList.toggle('replayMode',replayMode);
+let replayData=null,replayLoaded=false,replayCatalog=[],replaySelection=0;
+if(businessVoice){
+ $('chatBackend').querySelector('[value="classic"]').remove();
+ $('chatBackend').value='business';
+ $('mode').closest('label').hidden=true;
+ $('style').closest('label').hidden=true;
+ $('opening').closest('label').hidden=true;
+}
+function updateModels(){
+ const business=useBusinessChat();
+ $('chatBackend').closest('label').hidden=$('mode').value!=='chat';
+ $('ttsModel').closest('label').hidden=business;
+ const drama=!business&&$('ttsModel').value!=='elevenlabs';
+ $('referenceWrap').hidden=!drama;
+ $('elevenNote').hidden=business||drama;
+}
+$('chatBackend').onchange=$('ttsModel').onchange=updateModels;updateModels();
+const ready='可以发送消息';
+function state(next,message,error=false){
+ phase=next;const busy=next!=='idle',chat=$('mode').value==='chat';
+ $('opening').disabled=busy||history.length>0;$('openingRow').hidden=!chat||replayLoaded;
+ if(replayMode){$('replaySelect').disabled=busy;$('reloadReplay').disabled=busy;}
+ for(const id of ['send','mode','speaker','character','text','style','reference','lang','clear','preview','previewScene','swap','ttsModel','chatBackend'])$(id).disabled=busy;
+ $('swap').hidden=!chat;$('swap').textContent=voiceMode?'键盘':'语音';$('swap').setAttribute('aria-label',voiceMode?'切换到文字输入':'切换到语音输入');
+ $('text').hidden=voiceMode;$('send').hidden=voiceMode;$('mic').hidden=!voiceMode;
+ $('mic').disabled=!['idle','requesting','recording'].includes(next);
+ $('mic').textContent=next==='recording'?'松开发送':'按住说话';$('mic').classList.toggle('held',next==='recording');
+ $('langwrap').hidden=!chat;$('stop').hidden=next!=='playing';$('status').textContent=message;$('status').classList.toggle('fault',error);
+}
+function idle(message=ready,error=false){state('idle',message,error)}
+function bottom(){const feed=$('feed');feed.scrollTop=feed.scrollHeight}
+function stopPlayback(){stopStreamSpeaker();if(active)active.pause();active=null;if(phase==='playing')idle()}
+function wirePlayer(player){
+ player.addEventListener('play',()=>{
+  if(!['idle','playing'].includes(phase)){player.pause();return}
+  stopStreamSpeaker();if(active&&active!==player)active.pause();active=player;state('playing','播放中');
+ });
+ const done=()=>{if(active===player){active=null;idle()}};
+ for(const name of ['pause','ended','error'])player.addEventListener(name,done);
+}
+wirePlayer($('refPlayer'));$('stop').onclick=stopPlayback;
+$('settings').onclick=()=>$('panel').showModal();$('close').onclick=()=>$('panel').close();
+$('opening').oninput=()=>{$('openingText').textContent=$('opening').value.trim()||$('opening').defaultValue};
+$('swap').onclick=()=>{voiceMode=!voiceMode;idle();if(!voiceMode)$('text').focus()};
+function preview(){
+ const base=bank.find(r=>r.speaker===$('speaker').value&&r.style===$('preview').value);if(!base)return;
+ const options=[base,...base.alternatives],select=$('previewScene'),index=Number(select.value)||0;
+ select.replaceChildren(...options.map((r,i)=>new Option(r.scene,i)));select.value=String(index);
+ const ref=options[index];$('refPlayer').src=ref.reference;
+ $('refInfo').textContent=ref.transcript+'（'+ref.duration+' 秒 · '+ref.review+'）';
+}
+$('previewScene').onchange=preview;
+async function loadBank(){const res=await fetch('/references/half_duplex/scenes/active.json');if(!res.ok)throw Error('参考库加载失败');bank=await res.json();
+ headerSource();
+ for(const r of bank.filter(r=>r.speaker==='F00A'))for(const id of ['style','preview'])$(id).add(new Option(r.label,r.style));preview()}
+function original(speaker,language){return '/references/'+speaker+'_'+(language==='zh'?'man':'eng')+'_continuous.wav'}
+function headerSource(){const box=$('headerSource');box.replaceChildren();if(replayMode)return;addVoice(box,original($('speaker').value,'zh'),null,'中文原声')}
+$('speaker').onchange=()=>{preview();headerSource();$('subtitle').textContent=$('speaker').selectedOptions[0].text.replace(' · ',' ')+' · 半双工'};$('preview').onchange=preview;
+$('mode').onchange=()=>{voiceMode=false;const m=$('mode').value;if(m!=='chat')$('chatBackend').value='classic';updateModels();$('text').placeholder={chat:'输入消息…',tavern:'粘贴酒馆角色对白…',direct:'输入 Drama3 指令和对白…'}[m];$('send').textContent=m==='chat'?'发送':'合成';idle()};
+$('clear').onclick=()=>{stopPlayback();replayLoaded=false;$('replaySelect').value='';history=[];lastReference={};$('conversation').replaceChildren();$('empty').hidden=true;objectURLs.forEach(url=>URL.revokeObjectURL(url));objectURLs=[];$('panel').close();idle()};
+async function post(url,body,headers){
+ const response=await fetch(url,{method:'POST',headers,body});
+ const data=await response.json().catch(()=>({}));if(!response.ok)throw Object.assign(new Error(data.error||data.detail||'请求失败 '+response.status),{trace:data.trace||[],status:response.status});return data
+}
+function attachment(blob){const url=URL.createObjectURL(blob);objectURLs.push(url);return url}
+function addVoice(bubble,src,seconds,title='播放'){
+ const player=node('audio');player.src=src;player.preload='metadata';wirePlayer(player);
+ const button=node('button');button.type='button';button.className='voice';
+ const label=()=>{button.textContent=(player.paused?'▶  ':'Ⅱ  ')+title+(seconds?' · '+seconds+' 秒':'')};
+ button.onclick=()=>{if(!player.paused)player.pause();else player.play().catch(()=>idle('音频暂时无法播放',true))};
+ for(const event of ['play','pause','ended'])player.addEventListener(event,label);
+ label();bubble.prepend(button,player);return player
+}
+function message(turn,side){
+ const row=node('div');row.className='msg '+side;const avatar=node('div');avatar.className='avatar '+side;avatar.setAttribute('aria-hidden','true');
+ if(side==='me')avatar.textContent='我';else avatar.append(document.querySelector('.mark .wave').cloneNode(true));
+ const content=node('div');content.className='content';const bubble=node('div');bubble.className='bubble';content.append(bubble);
+ row.append(avatar,content);turn.append(row);return {content,bubble}
+}
+function begin(input,recording){
+ const turn=node('article');turn.className='turn';const stamp=node('div',new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));stamp.className='stamp';turn.append(stamp);
+ $('empty').hidden=true;$('conversation').append(turn);const me=message(turn,'me');
+ if(recording)addVoice(me.bubble,attachment(recording),(Math.max(0,recording.size-44)/32000).toFixed(1));
+ const words=node('p',input);words.className='words';me.bubble.append(words);
+ const bot=message(turn,'bot');bot.bubble.classList.add('pending');bot.bubble.textContent=recording?'正在识别语音…':'正在准备回复…';bottom();return {me,bot,words}
+}
+const names={asr:'语音识别',chat:'角色回复与情绪表达',director:'语音导演',tts:'语音合成',elevenlabs:'ElevenLabs 合成'};
+function traceBlock(container,summary,items){
+ const d=node('details');d.className='trace';d.append(node('summary',summary));container.append(d);
+ for(const item of items){
+  const section=node('section');d.append(section);section.append(node('h3',names[item.stage]+' · '+item.model+' · '+item.seconds+' 秒'+(item.failed?' · 失败':'')));
+  if(['director','chat'].includes(item.stage)&&item.output){
+   try{const v=JSON.parse(item.output);if(item.tavern_reply)section.append(node('p','酒馆原文'),node('pre',item.tavern_reply));section.append(node('p','表达意图 · '+v.intent),node('p','口吻 ID · '+v.style),node('p','表演描述 · '+(v.direction||'留空')),node('p','回答文本（含标点与局部标签）'),node('pre',v.tagged_dialogue))}catch{section.append(node('pre',item.output))}
+  }else if(item.stage==='elevenlabs'){
+   section.append(node('p','原声音色 · '+item.speaker+' / '+item.request.voice_id),node('p','送入 ElevenLabs 的文本'),node('pre',item.request.text));
+   if(item.output)section.append(node('p','WAV · 24000 Hz · '+item.output.seconds+' 秒'));
+  }else if(item.stage==='tts'){
+   const ref=item.reference;
+   section.append(node('p','目标口吻 · '+item.target),node('p','实际参考 · '+ref.speaker+' / '+ref.label),node('pre',ref.path),node('p','参考场景 · '+ref.scene),node('p','参考台词 · '+ref.transcript));
+   if(item.selection){
+    section.prepend(node('p','选择方式 · '+item.selection.source));
+    if(item.selection.intent)section.append(node('p','选择理由 · '+item.selection.intent));
+   }
+   const audio=node('audio');audio.controls=true;audio.preload='none';audio.src=ref.path;wirePlayer(audio);section.append(audio,node('p','送入 Drama3 的文本'),node('pre',item.request.text));
+   if(item.output)section.append(node('p',item.output.format+' · '+item.output.sample_rate+' Hz · '+item.output.seconds+' 秒'));
+  }else if(item.output!==undefined)section.append(node('pre',item.output||'空'));
+  if(item.context)section.append(node('p',item.context.opening_used?'上下文 · 角色开场白＋用户首句':'上下文 · 最近 '+item.context.rounds+' 轮完整对话＋本轮输入'));
+  if(item.fallback)section.append(node('p',item.fallback));
+  const request=node('details');request.append(node('summary','查看请求参数'),node('pre',JSON.stringify(item.request,null,2)));section.append(request);
+ }
+ return d
+}
+function brief(trace){
+ const llm=trace.find(i=>i.stage==='chat'||i.stage==='director'),tts=trace.find(i=>i.stage==='tts');
+ const stages=trace.filter(i=>['tts','elevenlabs'].includes(i.stage)).map(i=>i.stage==='tts'?(i.request.provider==='Fish Audio'?'Drama3 API':'Drama3 自部署')+' · '+i.reference.speaker+' / '+i.reference.label+(i.selection?'（'+i.selection.source+'）':''):'ElevenLabs v4 · '+i.speaker+(i.failed?'（失败）':''));
+ return [llm?llm.model.split(' · ')[0]:'LLM 跳过',stages.join(' / ')||'TTS 跳过'].join(' → ');
+}
+function compareButton(box,r,content){
+ const button=node('button','生成 ElevenLabs 版（付费）');button.type='button';button.className='voice';
+ const note=node('small');note.setAttribute('role','status');box.append(button,note);
+ button.onclick=async()=>{
+  button.disabled=true;button.textContent='正在生成…';note.textContent='';
+  try{
+   const take=await post('/api/companion/compare',JSON.stringify({reply_id:r.reply_id,speaker:r.speaker,tts_input:r.tts_input}),{'Content-Type':'application/json'});
+   if(!box.isConnected)return;
+   const bytes=Uint8Array.from(atob(take.audio),c=>c.charCodeAt(0));box.replaceChildren();
+   addVoice(box,attachment(new Blob([bytes],{type:'audio/wav'})),take.duration,'ElevenLabs v4');
+   const details=content.querySelector('details.trace');
+   const fragment=document.createDocumentFragment();
+   const addition=traceBlock(fragment,'ElevenLabs 对照',take.trace);
+   for(const section of Array.from(addition.children).slice(1))details.append(section);
+   details.querySelector('summary').textContent=brief([...r.trace,...take.trace]);
+  }catch(e){
+   button.disabled=false;button.textContent='重试 ElevenLabs 版';note.textContent=e.message;
+  }
+ };
+}
+function failed(ctx,e){
+ ctx.bot.bubble.textContent=e.message;ctx.bot.bubble.classList.add('fault');
+ if(e.trace?.length)traceBlock(ctx.bot.content,'查看本轮请求与错误',e.trace);
+ idle('本轮未完成',true);bottom()
+}
+function useBusinessChat(){return $('chatBackend').value!=='classic'&&$('mode').value==='chat'}
+let streamSpeaker=null;
+function stopStreamSpeaker(){
+ const speaker=streamSpeaker;
+ streamSpeaker=null;
+ if(speaker)speaker.context.close().catch(()=>{});
+}
+function pcmWav(chunks){
+ const size=chunks.reduce((sum,chunk)=>sum+chunk.byteLength,0);
+ const header=new ArrayBuffer(44),v=new DataView(header);
+ function tag(i,s){for(let k=0;k<s.length;k++)v.setUint8(i+k,s.charCodeAt(k))}
+ tag(0,'RIFF');v.setUint32(4,36+size,true);tag(8,'WAVE');tag(12,'fmt ');
+ v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,24000,true);
+ v.setUint32(28,48000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);tag(36,'data');v.setUint32(40,size,true);
+ return new Blob([header,...chunks],{type:'audio/wav'});
+}
+async function streamedBusinessTurn(input,ctx){
+ stopStreamSpeaker();
+ const AudioContextType=window.AudioContext||window.webkitAudioContext;
+ const speaker=AudioContextType?{context:new AudioContextType(),next:0}:null;
+ streamSpeaker=speaker;
+ if(speaker)speaker.context.resume().catch(()=>{});
+ state('processing','正在等待第一句…');
+ const paid=$('chatBackend').value==='business-api';
+ const modelLabel=paid?'Drama3 API':'Drama3 自部署';
+ const chunks=[],measures=new Map();let transcript=input.text||'',reply='',finished=null;
+ try{
+  const res=await fetch('/v1/audio/chat/stream',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({...input,tts_backend:paid?'drama3':'drama3-local',language:$('lang').value,speaker:$('speaker').value,character:$('character').value,history:history.slice(-20)})});
+  if(!res.ok)throw Error((await res.json().catch(()=>({}))).error||'流式语音请求失败。');
+  const reader=res.body.getReader(),decoder=new TextDecoder();let pending='';
+  while(true){
+   const part=await reader.read();if(part.done)break;
+   pending+=decoder.decode(part.value,{stream:true});let end;
+   while((end=pending.indexOf('\n'))>=0){
+    const event=JSON.parse(pending.slice(0,end));pending=pending.slice(end+1);
+    if(event.type==='transcript'){transcript=event.text;ctx.words.textContent=event.text}
+    else if(event.type==='sentence'){
+     reply+=(reply?' ':'')+event.text;measures.set(event.sentence_id,{...event,chunks:[]});
+     ctx.bot.bubble.classList.remove('pending');ctx.bot.bubble.textContent=reply;bottom();
+    }else if(event.type==='pcm'){
+     const bytes=Uint8Array.from(atob(event.data),c=>c.charCodeAt(0));chunks.push(bytes);
+     measures.get(event.sentence_id)?.chunks.push(bytes);
+     if(speaker&&streamSpeaker===speaker&&speaker.context.state==='running'){
+      const context=speaker.context,buffer=context.createBuffer(1,bytes.length/2,24000),view=new DataView(bytes.buffer);
+      const samples=buffer.getChannelData(0);for(let i=0;i<samples.length;i++)samples[i]=view.getInt16(2*i,true)/32768;
+      const source=context.createBufferSource();source.buffer=buffer;source.connect(context.destination);
+      const start=Math.max(context.currentTime+.025,speaker.next);source.start(start);speaker.next=start+buffer.duration;
+      $('stop').hidden=false;
+     }
+    }else if(event.type==='done')finished=event;
+    else if(event.type==='error')throw Error(event.message);
+   }
+  }
+  if(!finished)throw Error('流式回复中断。');
+ }catch(error){
+  if(!reply)throw error;
+  ctx.bot.content.append(node('small',error.message)); 
+ }finally{
+  if(!finished&&streamSpeaker===speaker)stopStreamSpeaker();
+ }
+ if(transcript&&reply&&finished)history.push({role:'user',content:transcript},{role:'assistant',content:reply});
+ if(!reply){ctx.bot.bubble.classList.remove('pending');ctx.bot.bubble.textContent='本轮无对白。'}
+ if(chunks.length)addVoice(ctx.bot.content,attachment(pcmWav(chunks)),null,modelLabel);
+ if(finished?.audio_error)ctx.bot.content.append(node('small','部分语音未能合成。'));
+ if(measures.size){
+  const details=node('details');details.className='trace';details.append(node('summary','逐句参考与试听'));
+  let sentence=0;
+  for(const item of measures.values()){
+   const section=node('section'),ref=item.reference;
+   section.append(node('h3','第 '+(++sentence)+' 句'),node('p',item.text));
+   if(ref){
+    section.append(node('p','实际参考 · '+ref.speaker+' / '+ref.label+(ref.scene?' / '+ref.scene:'')));
+    if(ref.transcript)section.append(node('p','参考转写 · '+ref.transcript));
+    const comparison=node('div');comparison.className='audition';
+    const original=node('div');addVoice(original,ref.reference,null,'试听参考');comparison.append(original);
+    if(item.chunks.length){
+     const generated=node('div');addVoice(generated,attachment(pcmWav(item.chunks)),null,'试听本句合成');comparison.append(generated);
+    }
+    section.append(comparison);
+   }
+   section.append(node('p','实际送入 TTS 的完整文本'),node('pre',item.tts_input||item.tagged_dialogue));
+   details.append(section);
+  }
+  ctx.bot.content.append(details);
+ }
+ if(finished){
+  const t=finished.server_timing,fields=[['ASR',t.asr_ms],['服务端首句',t.first_sentence_ms],['Grok 至首句',t.llm_to_first_sentence_ms],['服务端首块 PCM',t.first_pcm_ms],['Drama3 请求至首块 PCM',t.tts_to_first_pcm_ms],['Grok 完整回复',t.llm_done_ms],['服务端整轮',t.total_ms]];
+  const line=node('small',fields.filter(([,v])=>Number.isFinite(v)).map(([name,ms])=>name+' '+ms+' ms').join(' · '));
+  line.className='who';ctx.bot.content.append(line);
+ }
+ $('text').value='';bottom();
+ const remaining=speaker&&streamSpeaker===speaker?speaker.next-speaker.context.currentTime:0;
+ if(remaining>0){
+  state('playing','播放中');
+  setTimeout(()=>{if(streamSpeaker===speaker){stopStreamSpeaker();if(phase==='playing')idle()}},remaining*1000+100);
+ }else{if(streamSpeaker===speaker)stopStreamSpeaker();idle()}
+}
+async function businessTurn(input,ctx){
+ if(['business','business-api'].includes($('chatBackend').value))return streamedBusinessTurn(input,ctx);
+ const paid=$('chatBackend').value==='batch-api';
+ state('processing','正在等待新版语音回复…');
+ const r=await post('/v1/audio/chat',JSON.stringify({...input,tts_backend:paid?'drama3':'drama3-local',language:$('lang').value,speaker:$('speaker').value,
+  character:$('character').value,history:history.slice(-20)}),{'Content-Type':'application/json'});
+ const heard=r.transcript||input.text;
+ if(input.audio_wav)ctx.words.textContent=r.transcript||'未识别到对白';
+ if(heard&&r.reply_text)history.push({role:'user',content:heard},{role:'assistant',content:r.reply_text});
+ ctx.bot.bubble.classList.remove('pending');ctx.bot.bubble.textContent=r.reply_text||'本轮无对白。';
+ let player;
+ const modelLabel=r.tts_backend==='drama3'?'Drama3 API':'Drama3 自部署';
+ const timing=r.server_timing;
+ if(timing){
+  const labels=[['ASR',timing.asr_ms],['Grok 与导演',timing.chat_ms],[modelLabel+' 整段',r.reply_audio?timing.tts_ms:null],['服务端总计',timing.total_ms]];
+  const info=node('small',labels.filter(([,ms])=>Number.isFinite(ms)).map(([label,ms])=>label+' '+ms+' ms').join(' · '));
+  info.className='who';ctx.bot.content.append(info);
+ }
+ if(r.reply_audio){
+  const bytes=Uint8Array.from(atob(r.reply_audio),c=>c.charCodeAt(0));
+  player=addVoice(ctx.bot.content,attachment(new Blob([bytes],{type:'audio/wav'})),null,modelLabel);
+ }else if(r.audio_error)ctx.bot.content.append(node('small',modelLabel+'合成暂不可用。'));
+ $('text').value='';bottom();idle();
+ if(player)player.play().catch(()=>idle('点击语音气泡播放'));
+}
+async function turn(text,ctx){
+ if(useBusinessChat())return businessTurn({text},ctx);
+ const mode=$('mode').value;state('processing','正在生成角色语音…');ctx.bot.bubble.textContent='正在准备回复…';
+ const model=$('ttsModel').value,headers={'Content-Type':'application/json'};
+ const r=await post('/api/companion/turn',JSON.stringify({mode,text,tts_model:model,speaker:$('speaker').value,reference:$('reference').value,style:$('style').value,character:$('character').value,opening:$('openingText').textContent,history:history.slice(-20),last_reference:lastReference[$('speaker').value]||{}}),headers);
+ if(mode==='chat')history.push({role:'user',content:text},{role:'assistant',content:r.raw});
+ ctx.bot.bubble.classList.remove('pending');
+ const words=node('p');words.className='words';
+ if(mode==='chat'){
+  for(const part of r.raw.split(/(\*[^*]*\*)/g)){
+   if(part.startsWith('*')&&part.endsWith('*')){const span=node('span',part.slice(1,-1));span.className='stageText';words.append(span)}
+   else words.append(document.createTextNode(part));
+  }
+ }else words.textContent=r.spoken||'仅含动作或旁白，本轮无对白。';
+ ctx.bot.bubble.replaceChildren(words);let player;
+ const chat=r.trace.find(item=>item.stage==='chat');
+ if(chat?.output&&r.tts_input){
+  const performance=JSON.parse(chat.output);
+  const tags=performance.tagged_dialogue.match(/\[[^\[\]<>\n]+\]|<[a-z]+>/gi)||[];
+  const line=node('small','LLM 表演：'+(performance.direction||'未指定')+' · 句中标签：'+(tags.join('、')||'无'));
+  line.className='who';ctx.bot.content.append(line);
+ }
+ if(r.audio||r.tts_error){
+  const tts=r.trace.find(item=>item.stage==='tts'),ref=tts?.reference;
+  const group=node('div');group.className='audition';ctx.bot.content.append(group);
+  const slot=()=>{const box=node('div');group.append(box);return box};
+  const language=/[\u4e00-\u9fff]/.test(r.spoken)?'zh':'en';
+  const source=original(r.speaker,language);
+  addVoice(slot(),source,null,'原声 · '+r.speaker);
+  if(ref){
+   (lastReference[r.speaker]??={})[ref.style]=ref.variant;
+   addVoice(slot(),ref.path,null,'参考 · '+ref.label+' / '+ref.scene);
+  }
+  const output=(take,name)=>{const bytes=Uint8Array.from(atob(take.audio),c=>c.charCodeAt(0));return addVoice(slot(),attachment(new Blob([bytes],{type:'audio/wav'})),take.duration,name)};
+  const dramaName=r.tts_model==='drama3-local'?'Drama3 自部署':'Drama3 API';
+  if(r.audio)player=output(r,r.tts_model==='elevenlabs'?'ElevenLabs v4':dramaName);
+  function generateDrama(model,label){
+   const box=slot(),button=node('button',label),note=node('small');
+   button.type='button';button.className='voice';box.append(button,note);
+   button.onclick=async()=>{
+    button.disabled=true;note.textContent='正在合成…';
+    try{
+     const take=await post('/api/companion/compare',JSON.stringify({model,reply_id:r.reply_id,speaker:r.speaker,tts_input:r.drama_input||r.tts_input,reference:r.drama_reference||r.reference}),headers);
+     if(!box.isConnected)return;
+     const bytes=Uint8Array.from(atob(take.audio),c=>c.charCodeAt(0));
+     box.replaceChildren();addVoice(box,attachment(new Blob([bytes],{type:'audio/wav'})),take.duration,model==='drama3-local'?'Drama3 自部署':'Drama3 API');
+    }catch(e){button.disabled=false;note.textContent=e.message}
+   };
+  }
+  if(r.tts_error){
+   ctx.bot.content.append(node('small',r.tts_error));
+   generateDrama('drama3-local','重试 Drama3 自部署');
+  }else if(r.tts_model!=='drama3-local')generateDrama('drama3-local','生成 Drama3 自部署版');
+  if(r.tts_model!=='drama3')generateDrama('drama3','生成 Drama3 API 版（付费）');
+  if(['drama3','drama3-local'].includes(r.tts_model))compareButton(slot(),r,ctx.bot.content);
+ }
+ const d=traceBlock(ctx.bot.content,brief(r.trace),r.trace);
+ if(!r.trace.some(i=>i.stage==='chat'))d.append(node('p','已跳过角色回复生成。'));
+ if(mode!=='chat'&&!r.trace.some(i=>i.stage==='director'))d.append(node('p','已跳过语音导演。'));
+ if(r.silent)d.append(node('p','无可朗读对白，已跳过合成。'));
+ if(mode==='chat')$('text').value='';bottom();idle();if(player)try{await player.play()}catch{idle('点击语音气泡播放')}
+}
+$('send').onclick=async()=>{const text=$('text').value.trim();if(!text)return;const ctx=begin(text);const meta=node('small','文字输入 · ASR 跳过');meta.className='who';ctx.me.content.append(meta);try{await turn(text,ctx)}catch(e){failed(ctx,e)}};
+$('text').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229&&phase==='idle'){e.preventDefault();$('send').click()}};
+function wav(chunks,rate){
+ const n=chunks.reduce((i,c)=>i+c.length,0),raw=new Float32Array(n);let offset=0;for(const c of chunks){raw.set(c,offset);offset+=c.length}
+ const ratio=rate/16000,count=Math.min(45*16000,Math.floor(n/ratio)),buf=new ArrayBuffer(44+2*count),v=new DataView(buf);
+ function str(i,t){for(let j=0;j<t.length;j++)v.setUint8(i+j,t.charCodeAt(j))}
+ str(0,'RIFF');v.setUint32(4,36+2*count,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,2*count,true);
+ for(let i=0;i<count;i++){const lo=Math.floor(i*ratio),hi=Math.max(lo+1,Math.floor((i+1)*ratio));let sum=0;for(let j=lo;j<hi;j++)sum+=raw[j];const x=Math.max(-1,Math.min(1,sum/(hi-lo)));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}
+ return new Blob([buf],{type:'audio/wav'})
+}
+async function release(){clearTimeout(timer);const c=capture;capture=null;if(!c)return;c.stream.getTracks().forEach(t=>t.stop());if(c.proc)c.proc.disconnect();if(c.src)c.src.disconnect();if(c.ctx&&c.ctx.state!=='closed')await c.ctx.close()}
+async function startHold(){
+ if(phase!=='idle'||held)return;held=true;state('requesting','正在打开麦克风…');
+ try{
+  if(!held){idle('已就绪，请按住说话');return}
+  if(!navigator.mediaDevices?.getUserMedia)throw Error('请使用 HTTPS 地址并允许麦克风访问。');
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true}});
+  capture={stream,chunks:[]};if(!held){await release();idle('麦克风已就绪，请重新按住说话');return}
+  const c=capture;c.ctx=new (window.AudioContext||window.webkitAudioContext)();await c.ctx.resume();
+  if(!held){await release();idle();return}
+  c.src=c.ctx.createMediaStreamSource(stream);c.proc=c.ctx.createScriptProcessor(4096,1,1);
+  c.proc.onaudioprocess=e=>{if(capture===c)c.chunks.push(e.inputBuffer.getChannelData(0).slice())};c.src.connect(c.proc);c.proc.connect(c.ctx.destination);
+  state('recording','正在录音 · 最长 45 秒');timer=setTimeout(()=>finishHold(true),45000);
+ }catch(e){held=false;await release();idle(e.name==='NotAllowedError'?'麦克风权限未开启，可切换到键盘输入。':e.message,true)}
+}
+async function finishHold(send){
+ if(!held)return;held=false;if(phase!=='recording')return;const c=capture;let ctx;
+ state('asr',send?'正在识别语音…':'已取消录音');
+ try{
+  const blob=wav(c.chunks,c.ctx.sampleRate);await release();
+  if(!send||blob.size<6444){idle(send?'录音太短，请重新按住说话':'已取消录音');return}
+  ctx=begin('',blob);
+  if(useBusinessChat()){
+   const bytes=new Uint8Array(await blob.arrayBuffer());
+   let binary='';
+   for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+   await businessTurn({audio_wav:btoa(binary)},ctx);return;
+  }
+  const asr=await post('/api/companion/asr',blob,{'Content-Type':'audio/wav','X-Speech-Language':$('lang').value});
+  const a=asr.trace[0];traceBlock(ctx.me.content,'ASR · '+a.model+' · '+a.seconds+' 秒',asr.trace);
+  if(!asr.text)throw Error('未识别到对白，请再试一次。');
+  ctx.words.textContent=asr.text;await turn(asr.text,ctx);
+ }catch(e){if(ctx)failed(ctx,e);else idle(e.message,true)}
+}
+const mic=$('mic');
+mic.onpointerdown=e=>{if(e.button!==0||!e.isPrimary)return;e.preventDefault();mic.setPointerCapture(e.pointerId);startHold()};
+mic.onpointerup=e=>{if(e.isPrimary)finishHold(true)};
+mic.onpointercancel=mic.onlostpointercapture=()=>finishHold(false);
+mic.oncontextmenu=e=>e.preventDefault();
+mic.onkeydown=e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)startHold()}};
+mic.onkeyup=e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();finishHold(true)}};
+window.addEventListener('blur',()=>finishHold(false));
+window.addEventListener('pagehide',()=>{stopStreamSpeaker();held=false;if(capture)capture.stream.getTracks().forEach(t=>t.stop())});
+
+// Recorded dialogue uses the same director/TTS adapters, one attributed line at a time.
+const replayAnnotationVersion=3;
+let replayPromptVersion=null;
+function currentReplayPlan(plan){return Boolean(plan&&plan.annotation_version===replayAnnotationVersion&&(!replayPromptVersion||plan.prompt_metadata?.version===replayPromptVersion));}
+let replayRun=null,replayPlans=new Map(),replayVoices=new Map(),replayPlayer=new Audio();
+const replayTakes=new Map();
+const replayStorageKey='tts-replay-assets-v1';
+const replaySavedSnapshots=new Map();
+function persistReplaySnapshot(){
+ try{
+  const value=JSON.stringify({source:replayData.source,plans:[...replayPlans.values()].filter(p=>p.source===replayData.source).map(p=>({...p,takes:replayTakes.get(replayData.source+':'+p.record_id)||[]}))});
+  if(replaySavedSnapshots.get(replayData.source)!==value){localStorage.setItem(replayStorageKey+':'+replayData.source,value);replaySavedSnapshots.set(replayData.source,value);}
+ }catch{}
+}
+function rememberReplay(plan,take,persist=true){
+ const key=replayData.source+':'+plan.record_id;
+ const saved=replayTakes.get(key)||[];
+ if(take){
+  const i=saved.findIndex(t=>t.segment_id===take.segment_id&&t.model===take.model&&t.speaker===take.speaker);
+  const previous=saved[i];
+  const priority=t=>(t.historical_plan?0:2)+(t.upstream_model==='drama-3'?1:0);
+  if(i<0)saved.push(take);
+  else if(priority(take)>=priority(previous)){
+   saved[i]={...previous,...take,historical_plan:Boolean(take.historical_plan),reference:take.reference?.reference?take.reference:previous.reference};
+   if(take.model==='drama3-local'&&previous.url!==take.url){
+    for(let j=saved.length-1;j>=0;j--){
+     const variant=saved[j];
+     if(replayReferenceVariants.includes(variant.model)&&variant.segment_id===take.segment_id&&variant.baseline_url===previous.url)saved.splice(j,1);
+    }
+   }
+  }
+ }
+ replayTakes.set(key,saved);
+ if(persist)persistReplaySnapshot();
+}
+const replayReferenceVariants=['drama3-local-en','drama3-local-scene'];
+const replayModelNames={drama3:'Drama3 API',elevenlabs:'ElevenLabs v4','drama3-local':'Drama3 自部署','drama3-local-en':'Drama3 自部署 · 英文平静参考','drama3-local-scene':'Drama3 自部署 · 英文情绪参考',seedtts3:'SeedTTS 3.0',tipsy:'Tipsy'};
+const seedTagMeanings={happy:'开心',excited:'兴奋',bored:'无聊',sad:'难过',distressed:'痛苦、心烦意乱',angry:'生气',nervous:'紧张',fearful:'害怕',panicked:'惊慌',surprised:'惊讶',disgusted:'厌恶',curious:'好奇',puzzled:'困惑',confident:'自信',serious:'认真、严肃',commanding:'强硬、不容置疑',pleading:'恳求',reassuring:'安抚、让对方安心',sarcastic:'讽刺、挖苦',laughing:'带着笑意说话',crying:'带着哭腔说话',disappointed:'失望',hopeless:'无望',desperate:'绝望、急切',frustrated:'受挫、烦躁',worried:'担忧',embarrassed:'尴尬',guilty:'自责',thoughtful:'若有所思',sympathetic:'同情、体谅',indifferent:'冷淡',soft:'轻柔',quiet:'轻声','very quiet':'非常轻声','low pitch':'低音调','very low pitch':'很低的音调',slow:'慢速',loud:'大声',hurried:'急促',shouting:'喊叫',whispering:'耳语',trembling:'声音颤抖',weak:'虚弱','inhales deeply':'深吸一口气'};
+const replayBatchModels=new Set(),replayBlockedModels=new Set();
+function replayAudioSlots(row,record,plan,segment){
+ const group=node('div');group.className='audition replayModelRow';
+ for(const model of (replayData.imported_audio?['tipsy','drama3','elevenlabs','drama3-local']:['drama3','elevenlabs','drama3-local'])){
+  const slot=node('div');slot.className='replayModelSlot';slot.dataset.model=model;
+  slot.append(node('strong',replayModelNames[model]));
+  if(model==='tipsy'){
+   const note=node('small',model==='tipsy'?'未提供音频':'暂未生成');note.className='replayImportPlaceholder';slot.append(note);group.append(slot);continue;
+  }
+  const skipped=node('small','已跳过');skipped.className='replaySkippedStatus';skipped.hidden=!replayBlockedModels.has(model);slot.append(skipped);
+  const action=node('button','生成语音');action.type='button';action.className='voice';action.dataset.replayAction='';
+  action.dataset.modelAction=model;action.disabled=Boolean(replayRun)||replayBatchModels.has(model);action.dataset.pendingLocal='0';
+  if(replayBatchModels.has(model))action.textContent='批量生成中';
+  action.onclick=()=>withReplay(signal=>replayData.imported_audio?generateImportedReplaySegment(record,segment,signal,model):playReplaySegment(record,plan,segment,signal,model));slot.append(action);group.append(slot);
+ }
+ row.append(group);
+}
+function showReplayReference(row,take){
+ if(!['drama3','drama3-local',...replayReferenceVariants,'s2.1-pro-free'].includes(take.model)||!take.reference?.reference)return;
+ const ref=take.reference;
+ let group=row.querySelector('.replayReferences');
+ if(!group){group=node('section');group.className='replayReferences';group.append(node('strong','本段实际使用的参考音频'));row.insertBefore(group,row.querySelector('.replayModelRow'));}
+ let card=Array.from(group.querySelectorAll('.replayReferenceAudio')).find(e=>e.dataset.reference===ref.reference);
+ const name=replayModelNames[take.model]||take.model;
+ if(card){const label=card.querySelector('.referenceModels');const models=label.dataset.models.split(' / ');if(!models.includes(name)){models.push(name);label.dataset.models=models.join(' / ');label.textContent=label.dataset.models+' · '+(ref.speaker||take.speaker)+' · '+(ref.label||ref.style);}return;}
+ card=node('div');card.className='replayReferenceAudio';card.dataset.reference=ref.reference;
+ const label=node('p',name+' · '+(ref.speaker||take.speaker)+' · '+(ref.label||ref.style));label.className='referenceModels';label.dataset.models=name;
+ const audio=node('audio');audio.controls=true;audio.preload='none';audio.src=ref.reference;audio.setAttribute('aria-label','本段实际情绪参考音频');
+ audio.addEventListener('play',()=>{cancelReplay();stopPlayback();document.querySelectorAll('audio').forEach(other=>{if(other!==audio)other.pause()});});
+ card.append(label,audio);
+ const detail=node('details');detail.append(node('summary','参考场景与转写'),node('p',ref.scene||''),node('p',ref.transcript||''));card.append(detail);group.append(card);
+}
+function showReplayTake(row,take){
+ if(take.model==='seedtts3'&&take.original_text!==row.querySelector('.ttsLine')?.textContent)return;
+ const isVariant=replayReferenceVariants.includes(take.model);
+ if(isVariant){
+  const recordId=row.closest('[data-replay-record]')?.dataset.replayRecord;
+  const saved=replayTakes.get(replayData.source+':'+recordId)||[];
+  const base=saved.find(base=>base.model==='drama3-local'&&base.url===take.baseline_url&&
+     String(base.segment_id)===row.dataset.segment);
+  if(!base||(take.model==='drama3-local-scene'&&
+    (!take.reference?.style?.startsWith('en-')||base.scene_reference?.reference!==take.reference.reference)))return;
+ }
+ const modelName=replayModelNames[take.model]||take.model;
+ showReplayReference(row,take);
+ if(take.model==='drama3-local'){
+  for(const model of replayReferenceVariants){
+   const slot=row.querySelector('.replayModelSlot[data-model="'+model+'"]');
+   const previous=slot?.querySelector('.ttsTake[data-speaker="'+take.speaker+'"]');
+   if(previous&&previous.dataset.baseline!==take.url)previous.remove();
+   if(take.reference?.style&&!take.reference.style.startsWith('en-')&&(model==='drama3-local-en'||take.scene_reference)){
+    showReplayVariantSlot(row,take,model);
+   }else{
+    slot?.querySelector('button[data-speaker="'+take.speaker+'"]')?.remove();
+    if(slot&&!slot.querySelector('.ttsTake,button'))slot.remove();
+   }
+  }
+ }
+ let slot=Array.from(row.querySelectorAll('.replayModelSlot')).find(e=>e.dataset.model===take.model);
+ if(!slot){slot=node('div');slot.className='replayModelSlot';slot.dataset.model=take.model;slot.append(node('strong',modelName));const group=row.querySelector('.replayModelRow');if(take.model==='seedtts3')group.prepend(slot);else group.append(slot);}
+ const legacyApi=take.model==='drama3'&&take.upstream_model!=='drama-3';
+ const action=isVariant?
+  Array.from(slot.querySelectorAll('[data-replay-action]')).find(button=>button.dataset.speaker===take.speaker):
+  slot.querySelector('[data-replay-action]');
+ if(action){
+  action.hidden=isVariant||!(legacyApi||take.historical_plan);
+  if(!action.hidden&&!replayBatchModels.has(take.model))action.textContent=legacyApi?'用 Drama3 API 重新生成（付费）':'用当前方案生成'+(take.model==='elevenlabs'?'（付费）':'');
+ }
+ const skipped=slot.querySelector('.replaySkippedStatus');if(skipped)skipped.hidden=true;
+ const placeholder=slot.querySelector('.replayImportPlaceholder');if(placeholder)placeholder.hidden=true;
+ let output=Array.from(slot.querySelectorAll('.ttsTake')).find(e=>e.dataset.speaker===take.speaker);
+ if(!output){output=node('section');output.className='ttsTake';output.dataset.model=take.model;output.dataset.speaker=take.speaker;slot.append(output);}
+ if(isVariant)output.dataset.baseline=take.baseline_url;
+ const sceneLabel=take.model==='drama3-local-scene'?' · '+(take.reference.style.startsWith('en-')?'英文':'中文')+' · '+take.reference.label:'';
+ const label=node('small',take.speaker+' · '+take.duration+' 秒'+sceneLabel+(take.historical_plan?' · 旧导演方案':'')+(legacyApi?' · 旧缓存，模型未核实':''));
+ const audio=node('audio');audio.controls=true;audio.preload='none';audio.src=take.url;
+ audio.addEventListener('play',()=>{cancelReplay();stopPlayback();document.querySelectorAll('.ttsTake audio,#replayOriginals audio,.regeneratedReply audio,.replayReferenceAudio audio').forEach(other=>{if(other!==audio)other.pause()});});
+ output.replaceChildren(label,audio);
+ if(take.model==='seedtts3'){
+  const input=node('details');input.open=true;
+  const text=node('pre',take.tts_input);text.className='seedTtsInput';
+  input.append(node('summary','完整合成输入'),text);
+  const info=node('details');info.className='seedTtsAnalysis';
+  const tags=[...take.tts_input.matchAll(/\[([^\[\]\n]+)\]/g)].map(match=>match[1]);
+  info.append(node('summary','情绪分析'),
+   node('p','语气提示：'+tags.map(tag=>'['+tag+']'+(seedTagMeanings[tag]?'（'+seedTagMeanings[tag]+'）':'')).join('、')),
+   node('p','方括号里的标签用于提示模型如何表达，不属于朗读台词。'),
+   node('p','结合当前完整回复、用户输入和之前 '+(take.history_record_ids||[]).length+' 轮对话'),node('p',take.reason||''));
+  output.append(input,info);
+ }
+ if(take.model==='drama3-local-scene'&&take.selection?.reason){
+  const selection=node('details');
+  selection.append(node('summary',take.selection.method==='original-emotion'?'参考匹配依据':'情绪判断依据'),
+   node('p',take.selection.method==='original-emotion'
+    ? '沿用原情绪：'+take.selection.original_label+' · 同音色 '+take.speaker
+    : '当前完整回复与用户输入 + 之前 '+take.selection.history_rounds+' 轮对话'),
+   node('p',take.selection.reason));
+  output.append(selection);
+ }
+ const spoken=row.querySelector('.ttsLine')?.textContent;
+ if(spoken&&take.tts_input){
+  const compare=node('a','带入合成对比');
+  const original={title:replayData.title,spoken,text:take.tts_input,speaker:take.speaker,
+   reference:take.reference,model:legacyApi?modelName+'（旧缓存，模型未核实）':modelName,url:take.url};
+  const record=row.closest('[data-replay-record]')?.dataset.replayRecord;
+  const eleven=(replayTakes.get(replayData.source+':'+record)||[]).find(item=>
+   String(item.segment_id)===row.dataset.segment&&item.model==='elevenlabs'&&item.speaker===take.speaker&&item.url);
+  if(take.model!=='elevenlabs'&&eleven){
+   original.eleven={text:eleven.tts_input,speaker:eleven.speaker,model:replayModelNames.elevenlabs,url:eleven.url};
+  }
+  compare.href='/docs/tts.html#compare='+encodeURIComponent(JSON.stringify(original));
+  compare.target='_blank';compare.rel='noopener';
+  output.append(compare);
+ }
+ if(take.model==='tipsy'){row.querySelector('.ttsBadge').textContent='Tipsy · 已有音频';return;}
+ let details=row.querySelector('.replayInputDetails');
+ if(!details){details=node('details');details.className='replayInputDetails';details.append(node('summary','实际送入 TTS 的文本（含表演指令）'));row.append(details);}
+ // Identical input shared by model variants is shown once, on demand.
+ let input=Array.from(details.querySelectorAll('.ttsInput')).find(e=>e.textContent===take.tts_input);
+ if(!input){input=node('pre',take.tts_input);input.className='ttsInput';input.dataset.models=modelName;details.append(input);}
+ else if(!input.dataset.models.split(' / ').includes(modelName))input.dataset.models+=' / '+modelName;
+ row.querySelector('.ttsBadge').textContent='TTS 台词 · 已合成';
+}
+function showReplayVariantSlot(row,baseline,model){
+ const recordId=row.closest('[data-replay-record]')?.dataset.replayRecord;
+ if(recordId==null)return;
+ const group=row.querySelector('.replayModelRow');
+ let slot=group.querySelector('[data-model="'+model+'"]');
+ if(!slot){
+  slot=node('div');slot.className='replayModelSlot';slot.dataset.model=model;
+  slot.append(node('strong',replayModelNames[model]));
+  group.append(slot);
+ }
+ const key=replayData.source+':'+recordId;
+ const cached=(replayTakes.get(key)||[]).some(t=>t.model===model&&t.baseline_url===baseline.url);
+ const action=node('button',model==='drama3-local-scene'?'生成'+baseline.scene_reference.label+'参考版':'生成英文平静参考版');
+ action.type='button';action.className='voice';action.dataset.replayAction='';
+ action.dataset.speaker=baseline.speaker;
+ action.hidden=cached;
+ action.onclick=()=>withReplay(async signal=>{
+  const source=replayData.source;
+  const plan=replayPlans.get(key);
+  if(!plan)return;
+  const take=await replayPost('take',{source,record_id:recordId,segment_id:Number(row.dataset.segment),
+   model,baseline_url:baseline.url},signal);
+  if(signal.aborted||replayData.source!==source)return;
+  rememberReplay(plan,take);
+  showReplayTake(row,take);
+  action.hidden=true;
+ });
+ Array.from(slot.querySelectorAll('[data-replay-action]')).find(button=>button.dataset.speaker===baseline.speaker)?.remove();
+ slot.append(action);
+}
+async function restoreReplayAssets(){
+ const source=replayData.source;
+ const local=(()=>{try{return JSON.parse(localStorage.getItem(replayStorageKey+':'+source)||localStorage.getItem(replayStorageKey))}catch{return null}})();
+ let disk=null,seed=null;
+ try{const res=await fetch(replayCatalog.find(c=>c.source===source)?.cache_url||'/replays/cache.json',{cache:'no-store'});if(res.ok)disk=await res.json()}catch{}
+ try{const res=await fetch('/replays/seedtts3.json',{cache:'no-store'});if(res.ok)seed=await res.json()}catch{}
+ if(replayData.source!==source||!replayLoaded||!$('replaySelect').value)return;
+ for(const snapshot of [local,disk]){
+  if(snapshot?.source!==source)continue;
+  for(const plan of snapshot.plans||[]){
+   const key=source+':'+plan.record_id;
+   const existing=replayPlans.get(key);
+   if(existing&&existing.plan_id!==plan.plan_id&&(currentReplayPlan(existing)||(!currentReplayPlan(plan)&&(existing.annotation_version||1)>=(plan.annotation_version||1))))continue;
+   if(existing?.plan_id!==plan.plan_id)replayTakes.delete(key);
+   replayPlans.set(key,plan);
+   for(const take of plan.takes||[])rememberReplay(plan,take,false);
+  }
+ }
+ if(seed?.source===source){
+  for(const take of seed.takes||[]){
+   const plan=replayPlans.get(source+':'+take.record_id);
+   const segment=plan?.segments.find(s=>s.id===take.segment_id&&s.kind==='speech');
+   if(segment?.text===take.original_text&&take.model==='seedtts3'&&take.url?.startsWith('/replays/seedtts3/'))rememberReplay(plan,take,false);
+  }
+ }
+ persistReplaySnapshot();
+ for(const record of replayData.records){
+  const plan=replayPlans.get(source+':'+record.id);if(!plan)continue;
+  if(replayData.imported_audio){
+   for(const take of replayTakes.get(source+':'+record.id)||[]){
+    const segment=plan.segments.find(s=>s.id===take.segment_id);
+    if(segment?.text!==record.audio_segments[take.segment_id]?.text)continue;
+    const row=document.querySelector('[data-replay-record="'+record.id+'"] [data-segment="'+take.segment_id+'"]');if(row)showReplayTake(row,take);
+   }
+  }else showReplayPlan(record,plan);
+ }
+}
+
+function cancelReplay(){
+ if(replayRun){replayRun.abort();replayRun=null;}
+ replayPlayer.pause();replayPlayer.removeAttribute('src');replayPlayer.load();
+ document.querySelectorAll('.replaySegment.playing').forEach(e=>e.classList.remove('playing'));
+ if(phase==='replay')idle('会话播放已停止；已生成的音频会保留');
+}
+async function replayPost(action,body,signal){
+ const res=await fetch('/api/companion/replay/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal});
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok)throw Error(res.status===404||data.error?.startsWith('未知会话')?'多会话语音功能需要重启 Demo：停止当前服务，再按当前端口运行 start.command --chat。已导入记录和音频缓存不会丢失。':data.error||data.detail||'请求失败 '+res.status);
+ return data;
+}
+function replayStatus(text){state('replay',text);}
+function replayControlsDisabled(busy){
+ for(const e of document.querySelectorAll('[data-replay-action],#replayModel,.replayVoice'))e.disabled=busy||e.dataset.pendingLocal==='1'||replayBatchModels.has(e.dataset.modelAction);
+ $('replayCancel').hidden=!busy;
+ for(const panel of regenerationPanels.values()){const button=panel.querySelector('.regenerationGenerate');button.disabled=busy||regenerationBatchRunning()||!panel.querySelector('.regenerationInput').value.trim();
+  if(regenerationBatchRunning()){panel.querySelectorAll('[data-replay-action]').forEach(e=>e.disabled=true);button.textContent='批量生成中';}
+  else button.textContent=panel.querySelector('.regenerationBubble')?'再生成一版回复与语音':'生成新版回复与语音';}
+}
+async function withReplay(work){
+ if(!replayData||replayRun)return;
+ stopPlayback();document.querySelectorAll('.ttsTake audio,#replayOriginals audio,.regeneratedReply audio,.replayReferenceAudio audio').forEach(audio=>audio.pause());const run=new AbortController();replayRun=run;
+ replayControlsDisabled(true);replayStatus('正在准备会话语音…');
+ try{await work(run.signal);if(!run.signal.aborted)idle('会话语音处理完成');}
+ catch(e){if(e.name!=='AbortError')idle(e.message,true);}
+ finally{if(replayRun===run){replayRun=null;replayControlsDisabled(false)}else if(!replayRun)replayControlsDisabled(false);}
+}
+function showReplayPlan(record,plan){
+ const box=document.querySelector('[data-replay-record="'+record.id+'"] .replaySegments');
+ if(!box)return;
+ box.parentElement.querySelector('.replayHint').textContent=currentReplayPlan(plan)?'已启用句内局部标签；可查看标注台词并试听。短信不朗读。':'当前为旧版整句表演；点击分析或生成，可升级句内局部标签。已有音频仍可试听。';
+ const takes=replayTakes.get(replayData.source+':'+record.id)||[];
+ const stamp=plan.plan_id+':'+takes.map(t=>t.url+':'+t.segment_id+':'+t.speaker+':'+(t.reference?.reference||'')+':'+Boolean(t.historical_plan)).sort().join('|');
+ if(box.dataset.renderStamp===stamp)return;
+ const openDetails=new Set();
+ for(const row of box.querySelectorAll('[data-segment]'))row.querySelectorAll('details').forEach((d,i)=>{if(d.open)openDetails.add(row.dataset.segment+':'+i)});
+ box.dataset.renderStamp=stamp;
+ box.replaceChildren();
+ for(const segment of plan.segments){
+  const row=node('div');row.className='replaySegment';row.dataset.segment=segment.id;
+  const title=node('div');title.className='replaySegmentTitle';
+  const badge=node('span',segment.kind==='message'?'短信 · 不朗读':'TTS 台词 · 待合成');badge.className='ttsBadge';title.append(badge,node('strong',segment.actor+' · '+(bank.find(r=>r.style===segment.style)?.label||segment.style)));
+  if(segment.kind==='message')row.classList.add('messageOnly');
+  if(!replayVoices.has(segment.actor))replayVoices.set(segment.actor,segment.speaker);
+  const voice=document.createElement('select');voice.className='replayVoice';voice.setAttribute('aria-label',segment.actor+'的音色');
+  voice.add(new Option('男声 M00A','M00A'));voice.add(new Option('女声 F00A','F00A'));
+  voice.value=replayVoices.get(segment.actor)||segment.speaker;
+  voice.onchange=()=>{replayVoices.set(segment.actor,voice.value);for(const select of document.querySelectorAll('.replayVoice'))if(select.getAttribute('aria-label')===voice.getAttribute('aria-label'))select.value=voice.value;};
+  voice.disabled=Boolean(replayRun);title.append(voice);const line=node('p',segment.text);line.className='ttsLine';row.append(title,line);
+  const direction=node('p','情绪 / 表演指令：'+(segment.direction||'日常口吻'));direction.className='replayDirection';row.append(direction);
+  const local=node('details');local.className='replayLocal';
+  local.append(node('summary','句内局部标签：'+((segment.local_tags||[]).filter(tag=>!tag.startsWith('</')).join('、')||'无')),
+   node('pre',segment.tagged_dialogue||segment.text));row.append(local);
+  const detail=node('details');detail.append(node('summary','查看情绪与动作的判断依据'),node('p',segment.evidence));row.append(detail);
+  if(segment.kind==='speech')replayAudioSlots(row,record,plan,segment);
+  box.append(row);
+  for(const take of takes){if(take.segment_id===segment.id)showReplayTake(row,take);}
+  row.querySelectorAll('details').forEach((d,i)=>{d.open=openDetails.has(String(segment.id)+':'+i)});
+ }
+}
+async function directReplayRecord(record,signal){
+ const key=replayData.source+':'+record.id;
+ if(!currentReplayPlan(replayPlans.get(key))){
+  replayStatus('语音导演正在分析第 '+record.id+' 轮的角色、情绪与句内标签…');
+  const plan=await replayPost('plan',{source:replayData.source,record_id:record.id},signal);
+  if(signal.aborted)throw new DOMException('已停止','AbortError');
+  const previous=replayPlans.get(key);
+  if(previous?.plan_id!==plan.plan_id){
+   const current=new Map(plan.segments.filter(s=>s.kind==='speech').map(s=>[s.id,s.text]));
+   const old=new Map((previous?.segments||[]).map(s=>[s.id,s.text]));
+   replayTakes.set(key,(replayTakes.get(key)||[]).filter(t=>current.has(t.segment_id)&&current.get(t.segment_id)===old.get(t.segment_id)).map(t=>({...t,historical_plan:true})));
+  }
+  replayPlans.set(key,plan);rememberReplay(plan);
+ }
+ const plan=replayPlans.get(key);if(!replayData.imported_audio)showReplayPlan(record,plan);return plan;
+}
+async function playReplaySegment(record,plan,segment,signal,model=$('replayModel').value){
+ if(!currentReplayPlan(plan)){
+  plan=await directReplayRecord(record,signal);
+  segment=plan.segments.find(s=>s.id===segment.id&&s.text===segment.text);
+  if(!segment)throw Error('台词已更新，请刷新后重试。');
+ }
+ if(segment.kind!=='speech')return;
+ replayStatus('正在合成第 '+record.id+' 轮 · '+segment.actor+' · '+segment.direction);
+ const take=await replayPost('take',{plan_id:plan.plan_id,segment_id:segment.id,model,speaker:replayVoices.get(segment.actor)||segment.speaker},signal);
+ if(signal.aborted)throw new DOMException('已停止','AbortError');
+ const row=document.querySelector('[data-replay-record="'+record.id+'"] [data-segment="'+segment.id+'"]');
+ rememberReplay(plan,{...take,segment_id:segment.id});
+ if(row){showReplayTake(row,take);row.classList.add('playing');row.scrollIntoView({block:'nearest'});}
+ replayStatus('正在播放 · '+segment.actor+' · '+(take.cached?'本机缓存':'新合成'));
+ replayPlayer.src=take.url;
+ try{
+  await new Promise((resolve,reject)=>{
+   const done=()=>{clean();resolve()};
+   const fail=()=>{clean();reject(Error('音频播放失败，可以重试；已生成结果仍在本机。'))};
+   const abort=()=>{clean();replayPlayer.pause();reject(new DOMException('已停止','AbortError'))};
+   const clean=()=>{replayPlayer.removeEventListener('ended',done);replayPlayer.removeEventListener('error',fail);signal.removeEventListener('abort',abort)};
+   replayPlayer.addEventListener('ended',done);replayPlayer.addEventListener('error',fail);signal.addEventListener('abort',abort,{once:true});
+   if(signal.aborted){abort();return;}
+   replayPlayer.play().catch(e=>{clean();reject(Error(e.name==='NotAllowedError'?'浏览器阻止了播放，请点击“播放这句”重试。':e.message))});
+  });
+ }finally{if(row)row.classList.remove('playing');}
+}
+async function generateImportedReplaySegment(record,segment,signal,model){
+ const plan=await directReplayRecord(record,signal);
+ const directed=plan.segments.find(s=>s.id===segment.id&&s.text===segment.text);
+ if(!directed)throw Error('合成台词与 Tipsy 分段不一致，请刷新后重试。');
+ await playReplaySegment(record,plan,directed,signal,model);
+}
+async function playTipsyRecord(record,signal,model='tipsy'){
+ const source=record.audio_segments||[];
+ const clips=model==='tipsy'?source:source.map(segment=>{
+  const take=(replayTakes.get(replayData.source+':'+record.id)||[]).find(t=>t.model===model&&t.segment_id===segment.id);
+  return take?{...segment,...take,available:true}:{...segment,available:false};
+ });
+ for(const segment of clips){
+  if(!segment.available)continue;
+  if(signal.aborted)throw new DOMException('已停止','AbortError');
+  const row=document.querySelector('[data-replay-record="'+record.id+'"] [data-segment="'+segment.id+'"]');
+  if(row){row.classList.add('playing');row.scrollIntoView({block:'nearest'});}
+  replayStatus('正在播放 '+(replayModelNames[model]||model)+' · '+(record.message_id==='开场白'?'开场白':'消息 '+record.message_id+' · 第 '+segment.part+' 段'));
+  replayPlayer.src=segment.url;
+  try{
+   await new Promise((resolve,reject)=>{
+    const clean=()=>{replayPlayer.removeEventListener('ended',done);replayPlayer.removeEventListener('error',fail);signal.removeEventListener('abort',abort)};
+    const done=()=>{clean();resolve()};
+    const fail=()=>{clean();reject(Error('音频无法播放，请检查本机音频文件。'))};
+    const abort=()=>{clean();replayPlayer.pause();reject(new DOMException('已停止','AbortError'))};
+    replayPlayer.addEventListener('ended',done);replayPlayer.addEventListener('error',fail);signal.addEventListener('abort',abort,{once:true});
+    if(signal.aborted){abort();return;}
+    replayPlayer.play().catch(e=>{clean();reject(e)});
+   });
+  }finally{if(row)row.classList.remove('playing');}
+ }
+}
+function addImportedReplayControls(turn,record){
+ const box=node('section');box.className='replayAudio';box.dataset.replayRecord=record.id;
+ box.append(node('h3','本轮台词与音频'));
+ const play=node('button','▶ 播放本轮 Tipsy');play.type='button';play.dataset.replayAction='';play.className='settings';
+ play.onclick=()=>withReplay(signal=>playTipsyRecord(record,signal));box.append(play);
+ const segments=node('div');segments.className='replaySegments';
+ for(const segment of record.audio_segments||[]){
+  const row=node('div');row.className='replaySegment';row.dataset.segment=segment.id;
+  const title=node('div');title.className='replaySegmentTitle';
+  const badge=node('span',segment.available?'Tipsy · 已有音频':'Tipsy · 音频缺失');badge.className='ttsBadge';
+  title.append(badge,node('strong',replayData.title+' · '+(record.message_id==='开场白'?'开场白':'第 '+segment.part+' 段')));
+  const line=node('p',segment.text);line.className='ttsLine';row.append(title,line);
+  replayAudioSlots(row,record,null,segment);
+  if(segment.available)showReplayTake(row,{...segment,speaker:replayData.title});
+  else row.querySelector('.replayModelSlot[data-model="tipsy"] .replayImportPlaceholder').textContent='未提供（'+segment.missing_reason+'）';
+  segments.append(row);
+ }
+ box.append(segments);turn.append(box);
+}
+function addReplayControls(turn,record){
+ if(replayData.imported_audio){addImportedReplayControls(turn,record);return;}
+ const box=node('section');box.className='replayAudio';box.dataset.replayRecord=record.id;
+ box.append(node('h3','本轮 TTS 台词'));
+ const hint=node('p','下面是待合成台词；分析后会标明角色，并将短信标为“不朗读”。');hint.className='replayHint';box.append(hint);
+ const actions=node('div');actions.className='replayActions';
+ const direct=node('button','分析角色、情绪与局部标签');direct.type='button';direct.dataset.replayAction='';
+ direct.onclick=()=>withReplay(async signal=>{await directReplayRecord(record,signal);idle('导演方案已生成；可逐句选择音色并播放');});
+ const play=node('button','▶ 生成并播放本轮');play.type='button';play.dataset.replayAction='';
+ play.onclick=()=>withReplay(async signal=>{const plan=await directReplayRecord(record,signal);for(const segment of plan.segments)await playReplaySegment(record,plan,segment,signal);});
+ actions.append(direct,play);const segments=node('div');segments.className='replaySegments';
+ for(const text of record.speech.split(/\r?\n/).filter(line=>line.trim())){
+  const line=node('div');line.className='ttsLine';const badge=node('span','待分析');badge.className='ttsBadge';line.append(badge,document.createTextNode(text));segments.append(line);
+ }
+ if(!record.speech.trim())segments.append(node('p','本轮没有 TTS 台词。'));
+ box.append(actions,segments);turn.append(box);
+}
+let replayBatchTimer=null,lastBatchUpdate='';
+async function updateReplayBatch(){
+ try{
+  const res=await fetch('/replays/batch-status.json',{cache:'no-store'});if(!res.ok)return;
+  const status=await res.json();let box=$('replayBatchStatus');
+  replayBlockedModels.clear();for(const model of Object.keys(status.blocked_models||{}))replayBlockedModels.add(model);
+  replayBatchModels.clear();if(status.state==='running')for(const model of status.models||['elevenlabs'])replayBatchModels.add(model);
+  for(const button of document.querySelectorAll('[data-model-action]')){
+   const model=button.dataset.modelAction;button.disabled=Boolean(replayRun)||button.dataset.pendingLocal==='1'||replayBatchModels.has(model);
+   button.textContent=replayBatchModels.has(model)?'批量生成中':'生成语音';
+   const slot=button.closest('.replayModelSlot'),skipped=slot?.querySelector('.replaySkippedStatus');
+   if(skipped)skipped.hidden=!replayBlockedModels.has(model)||Boolean(slot.querySelector('.ttsTake'));
+  }
+
+  if(!box){box=node('p');box.id='replayBatchStatus';box.className='help';$('replayAudioBar').append(box);}
+  box.hidden=Boolean(replayData?.imported_audio&&status.source!==replayData.source);
+  const label=status.state==='complete'?'已完成':status.state==='failed'?'已暂停':'进行中';
+  const batchEntry=replayCatalog.find(c=>c.source===status.source);
+  box.textContent=(batchEntry?.record_count===status.records_total?batchEntry.title+' · ':'')+(status.models?status.models.map(m=>replayModelNames[m]||m).join(' / '):'ElevenLabs')+' 批量合成'+label+' · '+status.records_done+'/'+status.records_total+' 轮 · 新生成 '+status.generated+' 条音频 · 复用 '+status.reused+' 条音频'+(status.models_complete?.includes('drama3-local')?' · 自部署音频已全部保存，可关闭 B200':'')+(status.blocked_models?.elevenlabs?' · ElevenLabs 剩余已跳过，已生成音频保留':'')+(status.error?' · '+status.error:'');
+  if(status.updated_at!==lastBatchUpdate&&replayLoaded&&!replayRun&&![...document.querySelectorAll('audio')].some(a=>!a.paused)&&replayPlayer.paused){
+   lastBatchUpdate=status.updated_at;const top=$('feed').scrollTop;await restoreReplayAssets();$('feed').scrollTop=top;
+  }
+ }catch{}
+}
+function setupReplayAudio(){
+ if(!$('replayOptions')){
+  const options=node('details');options.id='replayOptions';
+  const summary=node('summary','复现设置、参考试听与运行详情');
+  const progress=node('span');progress.id='replayCompactProgress';summary.append(progress);
+  const bar=$('replayAudioBar');bar.before(options);options.append(summary,bar);
+ }
+ $('replayAudioBar').hidden=false;
+ if(!replayBatchTimer){replayBatchTimer=setInterval(()=>{updateReplayBatch();updateRegenerationBatch()},10000);window.addEventListener('pagehide',()=>clearInterval(replayBatchTimer));updateReplayBatch();updateRegenerationBatch();}
+
+ if(!$('replayOriginals')){
+  const references=node('div');references.id='replayOriginals';references.className='replayOriginals';references.setAttribute('aria-label','男女声原始参考试听');
+  for(const [speaker,label] of [['M00A','男声原始参考 · M00A · 英文'],['F00A','女声原始参考 · F00A · 英文']]){
+   const card=node('section');card.append(node('strong',label));
+   const audio=node('audio');audio.controls=true;audio.preload='none';audio.src=original(speaker,'en');audio.setAttribute('aria-label',label);
+   audio.addEventListener('play',()=>{cancelReplay();stopPlayback();document.querySelectorAll('.ttsTake audio,#replayOriginals audio,.regeneratedReply audio,.replayReferenceAudio audio').forEach(other=>{if(other!==audio)other.pause()});});
+   card.append(audio);references.append(card);
+  }
+  $('replayAudioBar').append(references);
+ }
+
+ $('replayAll').onclick=()=>withReplay(async signal=>{
+  if(replayData.imported_audio){
+   const model=$('replayModel').value;
+   if(model!=='tipsy'&&!replayData.records.some(r=>(replayTakes.get(replayData.source+':'+r.id)||[]).some(t=>t.model===model)))throw Error('该版本暂无已保存音频，请先点击对应段落的“生成语音”。');
+   for(const record of replayData.records)await playTipsyRecord(record,signal,model);return;
+  }
+  for(const record of replayData.records){const plan=await directReplayRecord(record,signal);for(const segment of plan.segments)await playReplaySegment(record,plan,segment,signal);}
+ });
+ $('replayCancel').onclick=()=>{cancelReplay();replayControlsDisabled(false)};
+ $('clear').addEventListener('click',cancelReplay);
+ window.addEventListener('pagehide',cancelReplay);
+}
+
+const regeneratedReplies=new Map(),regenerationPanels=new Map();
+let regenerationBatchStatus=null,lastRegenerationUpdate='';
+function regenerationBatchRunning(){return regenerationBatchStatus?.state==='running'&&regenerationBatchStatus.source===replayData?.source;}
+function regenerationKey(source,id){return source+'\n'+id;}
+
+async function updateRegenerationBatch(){
+ try{
+  const response=await fetch('/replays/regeneration-batch.json',{cache:'no-store'});if(!response.ok)return;
+  const status=await response.json();regenerationBatchStatus=status;
+  let box=$('regenerationBatchStatus');
+  if(!box){box=node('p');box.id='regenerationBatchStatus';box.className='help';$('replayAudioBar').append(box);}
+  box.hidden=status.source!==replayData?.source;
+  if($('replayCompactProgress'))$('replayCompactProgress').textContent=box.hidden?'':'新回复 '+status.done+'/'+status.total+(status.state==='running'?' · 生成中':'');
+  const label=status.state==='complete'?'已完成':status.state==='running'?'进行中':'已暂停';
+  box.textContent='LLM 新回复＋Drama3 自部署批量生成'+label+' · '+status.done+'/'+status.total+' 轮 · '+status.speaker+' · 新生成 '+status.generated+' 轮 · 复用 '+status.reused+' 轮'+(status.errors?.length?' · '+status.errors[0].error:'');
+  if(!box.hidden&&status.updated_at!==lastRegenerationUpdate){lastRegenerationUpdate=status.updated_at;await restoreRegeneratedReplies();}
+  replayControlsDisabled(Boolean(replayRun));
+ }catch{}
+}
+
+function renderRegeneratedReply(panel,reply){
+ const output=panel.querySelector('.regeneratedReply');output.replaceChildren();
+ panel.querySelector('.regenerationInput').value=reply.input_text;
+ panel.querySelector('.regenerationVoice').value=reply.speaker;
+ panel.querySelector('.regenerationGenerate').textContent='再生成一版回复与语音';
+ const meta=node('p','Prompt '+(reply.prompt_metadata?.version||'—')+' · '+reply.llm_calls+' 次 LLM · 历史 '+reply.history_rounds+' 轮'+(reply.opening_used?' · 含开场白':'')+(reply.history_policy==='provided'?' · 自定义历史':reply.history_policy!=='previous-five-with-opening-v1'?' · 旧上下文策略':'')+(reply.response_language?' · 回复语言 '+reply.response_language:''));meta.className='regenerationMeta';output.append(meta);
+ const bubble=node('div');bubble.className='bubble regenerationBubble';
+ const scene=reply.performance?.scene;
+ if(scene?.length){for(const block of scene){
+  if(block.kind==='speech'&&block.actor){const who=node('small',block.actor);who.className='regenerationActor';bubble.append(who);}
+  const p=node('p',block.text);if(block.kind==='action')p.className='stageText';bubble.append(p);
+ }}
+ else bubble.append(node('p',reply.raw));
+ output.append(bubble);
+ const performance=node('details');performance.className='regenerationPerformance';performance.append(node('summary','查看情绪、句内标签与 TTS 输入'));
+ performance.append(node('p','表达意图：'+(reply.performance?.intent||'—')),node('p','目标口吻：'+(bank.find(r=>r.style===reply.performance?.style)?.label||reply.performance?.style||'—')),node('p','整句指导：'+(reply.performance?.direction||'无')),
+  node('p','LLM 标注对白'),node('pre',reply.performance?.tagged_dialogue||''),node('p','实际送入 TTS 的文本'),node('pre',reply.tts_input||'无可朗读对白'));
+ output.append(performance);
+ if(reply.reference?.reference){
+  const ref=reply.reference,card=node('section');card.className='regenerationReference';
+  card.append(node('strong','本轮实际使用的参考音频 · '+(ref.speaker||reply.speaker)+' · '+(ref.label||ref.style||'')));
+  const player=node('audio');player.controls=true;player.preload='none';player.src=ref.reference;
+  player.setAttribute('aria-label','本轮实际情绪参考音频');
+  player.addEventListener('play',()=>{cancelReplay();stopPlayback();document.querySelectorAll('audio').forEach(other=>{if(other!==player)other.pause()});});
+  card.append(player);
+  if(ref.scene)card.append(node('p','参考场景：'+ref.scene));
+  if(ref.transcript)card.append(node('p',ref.transcript));
+  output.append(card);
+ }
+ if(reply.url){
+  const label=node('p','Drama3 自部署 · '+reply.speaker+' · '+reply.duration+' 秒');label.className='regenerationMeta';
+  const player=node('audio');player.controls=true;player.preload='none';player.src=reply.url;
+  player.addEventListener('play',()=>{cancelReplay();stopPlayback();document.querySelectorAll('audio').forEach(other=>{if(other!==player)other.pause()});});
+  output.append(label,player);
+ }else if(reply.silent)output.append(node('p','本轮只有动作或旁白，没有可朗读对白。'));
+ else{
+  const error=node('p',reply.audio_error||'新回复已保存，等待合成语音。');error.className='fault';output.append(error);
+  const retry=node('button','仅重试自部署语音');retry.type='button';retry.className='settings';retry.dataset.replayAction='';
+  retry.onclick=async()=>{
+   let nextPlayer=null;
+   await withReplay(async signal=>{
+    replayStatus('正在为这版回复重试自部署语音…');
+    const next=await replayPost('regenerate-audio',{generation_id:reply.generation_id},signal);
+    if(signal.aborted)return;
+    const key=regenerationKey(reply.source,reply.record_id);regeneratedReplies.set(key,next);
+    if(replayData.source===reply.source){renderRegeneratedReply(panel,next);nextPlayer=panel.querySelector('.regeneratedReply audio');}
+   });
+   if(nextPlayer)nextPlayer.play().catch(()=>idle('点击新版播放器试听'));
+  };
+  output.append(retry);
+ }
+ return output.querySelector('audio');
+}
+function addRegenerationPanel(turn,record){
+ if(!record.user.trim()){const note=node('p','本条没有用户输入，可展开查看原回复。');note.className='regenerationMeta';turn.append(note);return;}
+ const source=replayData.source,key=regenerationKey(source,record.id);
+ const panel=node('details');panel.className='regeneration';panel.dataset.regenerateRecord=record.id;
+ const title=node('summary');title.className='regenerationTitle';title.append(node('strong','LLM 新回复与音频（展开查看）'),node('span','Drama3 自部署'));panel.append(title);
+ const inputDetails=node('details');inputDetails.className='regenerationInputDetails';inputDetails.append(node('summary','查看或编辑本轮用户输入'));
+ const input=node('textarea');input.className='regenerationInput';input.rows=3;input.maxLength=1800;input.value=record.user;input.setAttribute('aria-label','第 '+record.id+' 轮重新生成用的用户输入');input.placeholder='本轮没有用户输入，填写消息后可生成新回复';input.dataset.replayAction='';inputDetails.append(input);panel.append(inputDetails);
+ const controls=node('div');controls.className='regenerationControls';
+ const label=node('label','音色 '),voice=node('select');voice.className='regenerationVoice';voice.dataset.replayAction='';voice.add(new Option('男声 M00A','M00A'));voice.add(new Option('女声 F00A','F00A'));voice.value=$('speaker').value;label.append(voice);
+ const generate=node('button','生成新版回复与语音');generate.type='button';generate.className='send regenerationGenerate';generate.dataset.replayAction='';generate.disabled=regenerationBatchRunning()||!input.value.trim();
+ input.oninput=()=>{generate.disabled=Boolean(replayRun)||regenerationBatchRunning()||!input.value.trim();};
+ const note=node('p','使用本轮输入和前面最多 5 轮问答；不足 5 轮时附开场白。历史优先用新回复，没有则用原回复；不传本轮原答案。');note.className='regenerationMeta';
+ const output=node('div');output.className='regeneratedReply';
+ generate.onclick=async()=>{
+  const text=input.value.trim();if(!text)return;let player=null;
+  await withReplay(async signal=>{
+   replayStatus('正在重新生成对白与表演，并请求自部署语音…');
+   const reply=await replayPost('regenerate',{source,record_id:record.id,text,character:$('character').value,speaker:voice.value,style:$('style').value,reference:$('reference').value},signal);
+   if(signal.aborted)return;
+   regeneratedReplies.set(key,reply);
+   if(replayData.source===source){player=renderRegeneratedReply(panel,reply);panel.scrollIntoView({block:'nearest'});}
+  });
+  if(player)player.play().catch(()=>idle('新版已生成，点击播放器试听'));
+ };
+ controls.append(label,generate);panel.append(controls,note,output);turn.append(panel);regenerationPanels.set(key,panel);
+ if(regeneratedReplies.has(key))renderRegeneratedReply(panel,regeneratedReplies.get(key));
+}
+async function restoreRegeneratedReplies(){
+ const source=replayData.source;
+ const filename=replayCatalog.find(c=>c.source===source)?.cache_url?.split('/').pop();
+ if(!filename||!/^[0-9a-f]{20}\.json$/.test(filename))return;
+ try{
+  const response=await fetch('/replays/regenerated/'+filename,{cache:'no-store'});
+  if(!response.ok)return;
+  const snapshot=await response.json();if(snapshot.source!==source||replayData.source!==source)return;
+  for(const reply of snapshot.replies||[]){
+   const key=regenerationKey(source,reply.record_id);
+   const previous=regeneratedReplies.get(key);
+   if(previous?.created_at>reply.created_at)continue;
+   if(previous?.generation_id===reply.generation_id&&previous?.url===reply.url&&previous?.audio_error===reply.audio_error&&previous?.reference?.reference===reply.reference?.reference)continue;
+   regeneratedReplies.set(key,reply);
+   const panel=regenerationPanels.get(key);if(panel)renderRegeneratedReply(panel,reply);
+  }
+ }catch{}
+}
+
+function showAuditedText(bubble, record, rows, refs){
+ const chars=Array.from(record.text);
+
+ let cursor=0;
+ const append=(from,to,spoken)=>{
+  if(from>=to)return;
+  const span=node('p',chars.slice(from,to).join(''));
+  span.className=spoken?'words':'words stageText';span.style.whiteSpace='pre-wrap';
+  span.setAttribute('aria-label',spoken?'AI 台词':'旁白动作');
+  bubble.append(span);
+ };
+ for(const row of rows){
+  const spans=row.spoken_spans||[[row.source_start,row.source_end]];
+  let closing;
+  for(const [index,span] of spans.entries()){
+   let [start,end]=span;
+   if(index===0)closing={'“':'”','「':'」','"':'"'}[chars[start-1]];
+   const last=index===spans.length-1;
+   const finalEnd=spans[spans.length-1][1];
+   if(closing&&chars[finalEnd]===closing){
+    if(index===0&&start>cursor)start--;
+    if(last)end++;
+   }
+   append(cursor,start,false);
+   append(start,end,true);
+   cursor=end;
+  }
+  addChineseDirection(bubble,[row],refs,true);
+ }
+ append(cursor,chars.length,false);
+
+}
+function textDirectorColumn(model,result){
+ const col=node('section');col.append(node('strong',result?.model || (model==='deepseek-flash'?'DeepSeek':model)));
+ if(!result){col.append(node('p','暂无生成结果'));return col;}
+ for(const t of result.takes){
+  col.append(node('h4',t.kind));
+  if(t.audio){
+   const player=node('audio');player.controls=true;player.preload='none';player.src=t.audio;
+   const audioRow=node('div');audioRow.className='modelTakeAudio';
+   player.setAttribute('aria-label',result.model+' '+t.kind+' 合成试听');audioRow.append(player);
+   const compare=node('a','带入合成对比');
+   const spoken=result.line||result.spoken_text||t.input.split('\nLine: ').slice(1).join('\nLine: ')||t.input.replace(/\[[^\]]*\]/g,'').trim();
+   compare.href='/docs/tts.html#compare='+encodeURIComponent(JSON.stringify({
+    title:replayData.title,spoken,text:t.input,speaker:result.reference.speaker,
+    reference:result.reference,model:'Drama3 自部署',label:result.model+' · '+t.kind,url:t.audio
+   }));
+   compare.target='_blank';compare.rel='noopener';audioRow.append(compare);col.append(audioRow);
+  }
+  col.append(node('pre',t.input));
+ }
+ const ref=result.reference;
+ col.append(node('h4','参考音频 · '+ref.label));
+ const sample=node('audio');sample.controls=true;sample.preload='none';sample.src=ref.reference;
+ sample.setAttribute('aria-label',result.model+' 情绪参考试听');
+ col.append(sample,node('p',ref.transcript),node('p',result.reason));
+ return col;
+}
+async function attachTextDirectors(plans,session,models){
+ const lists=await Promise.all(models.map(async model=>{
+  const r=await fetch('/replays/comparison/'+session+'-'+model+'.json',{cache:'no-store'});
+  if(r.status===404)return new Map();
+  if(!r.ok)throw Error(model+' 文本结果加载失败');
+  return new Map((await r.json()).map(x=>[[x.record,x.start].join('|'),x]));
+ }));
+ for(const row of plans.rows){
+  row.textDirectors=models.map((model,i)=>{
+   const version=lists[i].get([row.record,row.source_start].join('|'));
+   return {model,result:version?.text===row.text&&version.speaker===row.speaker?version:null};
+  });
+ }
+}
+function addChineseDirection(bubble, rows, refs, inline=false){
+ if(!rows?.length)return;
+ const panel=node('details');panel.className='replaySource';panel.append(node('summary',(rows[0].delivery||rows[0].deliveryPending)?'模型配音对比 · '+rows.length+' 句':inline?'本句试听与配音指导':'Grok 配音指导 · '+rows.length+' 句'));
+ if(inline)panel.open=true;
+ panel.addEventListener('play',event=>{
+  if(event.target instanceof HTMLAudioElement)document.querySelectorAll('#conversation audio').forEach(a=>{if(a!==event.target&&!a.paused)a.pause()});
+ },true);
+ panel.addEventListener('toggle',()=>{
+  if(!panel.open||panel.dataset.ready)return;
+  panel.dataset.ready='1';
+  for(const [index,r] of rows.entries()){
+   if(!r.delivery&&r.textDirectors){
+    const columns=node('div');columns.className='directionInputs multiDirector';
+    for(const v of r.textDirectors)columns.append(textDirectorColumn(v.model,v.result));
+    panel.append(columns);
+    if(r.textDirectors.length===2&&r.textDirectors.every(v=>v.result?.takes.length===2&&v.result.takes.every(t=>t.audio)))continue;
+   }
+   if(r.deliveryPending){panel.append(node('p','原有对比音频待就绪'));continue;}
+   if(r.delivery){
+    const card=node('section');card.className='replaySegment';
+    const heading=node('strong',r.actor+' · '+r.speaker);
+    card.append(heading,node('p',r.delivery.line));
+    const [left,right]=r.delivery.versions;
+    const describe=(name,a,b)=>a===b?name+'相同（'+a+'）':name+'不同（'+a+' / '+b+'）';
+    const [leftMood,leftLevel]=left.reference.label.split(' · ');
+    const [rightMood,rightLevel]=right.reference.label.split(' · ');
+    const input=(version,kind)=>version.takes.find(t=>t.kind===kind).input.trim();
+    const shortTag=v=>(input(v,'短描述').match(/\[[^\]]*\]/g)||[]).join(' ');
+    const sameDirection=input(left,'导演备注')===input(right,'导演备注');
+    const consistent=leftMood===rightMood&&leftLevel===rightLevel&&sameDirection&&shortTag(left)===shortTag(right);
+    const status=node('span',consistent?'一致':'不同');
+    status.style.cssText='color:#b42318;margin-inline-start:.65em';
+    status.title='比较情绪、强度、导演备注措辞和短描述';
+    heading.append(status);
+    card.append(node('p',[describe('情绪',leftMood,rightMood),describe('强度',leftLevel,rightLevel),
+     '导演备注措辞'+(sameDirection?'相同':'不同'),describe('短描述',shortTag(left),shortTag(right))].join(' · ')));
+    const pair=node('div');pair.className='directionInputs directorModelPair';
+    for(const v of r.delivery.versions)pair.append(textDirectorColumn(v.model,v));
+    for(const v of r.textDirectors||[])pair.append(textDirectorColumn(v.model,v.result));
+    pair.classList.add('multiDirector');
+    if(pair.children.length===3)pair.classList.add('palaceModels');
+    card.append(pair);panel.append(card);continue;
+   }
+   const ref=refs.get(r.speaker+'|'+r.style);
+   const card=node('section');card.className='replaySegment';
+   card.append(node('strong',(inline?'':'第 '+(index+1)+' / '+rows.length+' 句 · ')+r.actor+' · '+r.speaker+' · '+(ref?.label||r.style)),
+    node('small','导演 prompt · '+(r.prompt_version||'历史记录（未保存精确版本）')+(r.director_review?' · '+r.director_review:'')),...(inline?[]:[node('p',r.text)]),node('p','选择依据 · '+r.reason));
+   const sharedRef=r.duel&&ref&&[r.duel.gpt,r.duel.grok].find(v=>v.reference.reference===ref.reference);
+   if(r.duel){
+    card.append(node('strong','模型选择的参考音频 · '+r.duel.status));
+    const pair=node('div');pair.className='directionInputs directorModelPair';
+    for(const v of [r.duel.gpt,r.duel.grok]){
+     const column=node('section');
+     column.append(node('strong',v.model),node('p',v.reference.label),node('p',v.reason),node('p','参考台词 · '+v.reference.transcript));
+     const audio=node('audio');audio.controls=true;audio.preload='none';audio.src=v.reference.reference;
+     audio.setAttribute('aria-label',v.model+' 所选参考试听');
+     column.append(audio);if(v===sharedRef)column.append(node('small','下方 A/B 共用此参考'));pair.append(column);
+    }
+    card.append(pair);
+   }
+   card.append(node('strong','Drama3 自部署合成 · 同台词、同音色、同参考，对比表演指令写法'));
+   const inputs=node('div');inputs.className='directionInputs';
+   const versions=[['A · 导演备注','Direction: '+r.direction+'\nLine: '+(r.spoken_text||r.text),r.audio?.A]];
+   if(r.alternative)versions.push(['B · '+r.alternative.kind+(r.alternative.prompt_version?' · 改写 v'+r.alternative.prompt_version:''),r.alternative.input,r.audio?.B]);
+   for(const [title,text,url] of versions){
+    const version=node('section');version.append(node('strong',title),node('pre',text));
+    if(url){const a=node('audio');a.controls=true;a.preload='none';a.src=url;a.setAttribute('aria-label',title+' 合成试听');version.append(a);
+     const compare=node('a','带入合成对比');
+     compare.href='/docs/tts.html#compare='+encodeURIComponent(JSON.stringify({
+      title:replayData.title,spoken:r.spoken_text||r.text,text,speaker:r.speaker,reference:ref,model:'Drama3 自部署',label:'复现原版 · '+title,url
+     }));
+     compare.target='_blank';compare.rel='noopener';version.append(compare);
+     const review=window.unquoteReview?.[[url,title[0],r.record,r.source_start].join('|')];
+     if(review){
+      a.setAttribute('aria-label',title+' 内网原版');
+      version.insertBefore(node('small','内网原版'),a);
+      const label=node('p','去引号新音频 · '+title[0]+' 版待复听');
+      const candidate=node('audio');candidate.controls=true;candidate.preload='none';candidate.src=review.url;candidate.setAttribute('aria-label',label.textContent);
+      const more=node('a','查看转写对照');more.href='/docs/unquote-review.html#'+review.anchor;
+      version.append(label,candidate,node('p',review.note),more);
+     }
+    }
+    inputs.append(version);
+   }
+   card.append(inputs);
+   if(ref&&!sharedRef){card.append(node('p','A/B 共用参考台词 · '+ref.transcript));const a=node('audio');a.controls=true;a.preload='none';a.src=ref.reference;card.append(a);}
+   panel.append(card);
+  }
+ });bubble.append(panel);
+}
+function renderReplay(){
+ if(!replayData||!$('replaySelect').value)return;
+ cancelReplay();replayControlsDisabled(false);
+ stopPlayback();
+ history=[];lastReference={};
+ objectURLs.forEach(url=>URL.revokeObjectURL(url));objectURLs=[];
+ $('conversation').replaceChildren();regenerationPanels.clear();
+ replayLoaded=true;
+ $('mode').value='chat';$('mode').onchange();
+ $('text').value='';
+ $('character').value=replayData.title.slice(0,60);
+ const opening=replayData.records.find(r=>r.type==='开场白');
+ $('openingText').textContent=opening?.text||'';
+ // Preserve the imported opening even when it exceeds the live input's limit.
+ $('opening').value=opening?.text||'';
+ $('replayOptions').hidden=Boolean(replayData.message_rows);
+ if(replayData.message_rows){
+  const fragment=document.createDocumentFragment();
+  if(['宫阙余烬','沈兰辞'].includes(replayData.title)){
+   const compare=node('a','查看 GPT / Grok 情绪与强度对比');
+   compare.href='/docs/director_comparison.html?session='+encodeURIComponent(replayData.title);
+   fragment.append(compare);
+  }
+  const directed=new Map();
+  for(const line of replayData.director?.rows||[]){
+   if(!directed.has(line.record))directed.set(line.record,[]);
+   directed.get(line.record).push(line);
+  }
+  let section='';
+  for(const record of replayData.records){
+   if(record.section&&record.section!==section){section=record.section;const heading=node('p',section);heading.className='stamp';fragment.append(heading);}
+   const turn=node('article');turn.className='turn';turn.dataset.record=record.id;
+   const {bubble}=message(turn,record.role==='用户'?'me':'bot');
+   const who=node('small',record.role+' · '+record.name);bubble.append(who);
+   if(record.role==='用户'){const words=node('p',record.user);words.className='words';bubble.append(words);}
+   else if(replayData.director?.coverage_version===1)showAuditedText(bubble,record,directed.get(record.id)||[],replayData.directorRefs);
+   else for(const [kind,text] of record.parts){const words=node('p',text);words.className=kind==='speech'?'words':'words stageText';words.setAttribute('aria-label',kind==='speech'?'AI 台词':'旁白动作');bubble.append(words);}
+   if(replayData.director?.coverage_version!==1)addChineseDirection(bubble,directed.get(record.id),replayData.directorRefs);
+   fragment.append(turn);
+  }
+  $('conversation').append(fragment);$('empty').hidden=true;$('feed').scrollTop=0;
+  idle('已载入 '+replayData.records.length+' 条消息 · 灰色斜体为旁白动作');
+  return;
+ }
+ for(const record of replayData.records){
+  const turn=node('article');turn.className='turn';turn.dataset.record=record.id;
+  const stamp=node('div',record.type==='开场白'?'开场白':'第 '+record.id+' 轮');stamp.className='stamp';turn.append(stamp);
+  if(record.user.trim()){
+   const me=message(turn,'me');const words=node('p',record.user);words.className='words';me.bubble.append(words);
+   history.push({role:'user',content:record.user});
+  }
+  const oldAnswer=node('details');oldAnswer.className='replayOriginalAnswer';oldAnswer.append(node('summary','原 AI 回复与已有音频（展开对照）'));
+  if(record.text.trim()){
+   const bot=message(oldAnswer,'bot');const words=node('p');words.className='words';
+   for(const part of record.text.split(/(\*[^*]*\*)/g)){
+    if(part.startsWith('*')&&part.endsWith('*')){const span=node('span',part.slice(1,-1));span.className='stageText';words.append(span)}
+    else words.append(document.createTextNode(part));
+   }
+   const original=node('details');original.className='replaySource';original.open=false;original.append(node('summary','AI 原文 · 含情绪、动作与旁白（灰色斜体不朗读）'),words);bot.bubble.append(original);
+
+   if(record!==opening)history.push({role:'assistant',content:record.text});
+  }
+  addReplayControls(oldAnswer,record);turn.append(oldAnswer);addRegenerationPanel(turn,record);
+  $('conversation').append(turn);
+ }
+ $('empty').hidden=true;
+ idle('已载入 '+replayData.records.length+' 条记录 · 可继续聊天');
+ $('feed').scrollTop=0;
+ restoreReplayAssets();restoreRegeneratedReplies();updateRegenerationBatch();
+}
+async function selectReplay(source){
+ const entry=replayCatalog.find(c=>c.source===source);if(!entry)return;
+ const selection=++replaySelection;
+ cancelReplay();stopPlayback();
+ document.querySelectorAll('.ttsTake audio,#replayOriginals audio,.regeneratedReply audio,.replayReferenceAudio audio').forEach(audio=>audio.pause());
+ $('replaySelect').disabled=true;$('reloadReplay').disabled=true;
+ try{
+  const res=await fetch(entry.url,{cache:'no-store'});
+  if(!res.ok)throw Error('会话记录加载失败');
+  const data=await res.json();
+  if(selection!==replaySelection)return;
+  if(data.source!==source||!Array.isArray(data.records)||!data.records.length)throw Error('会话记录为空或来源不匹配');
+  if(entry.director_url){
+   const [plans,refs]=await Promise.all([entry.director_url,'/references/half_duplex/scenes/tts-zh-levels.json'].map(async url=>{
+    const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error('配音指导加载失败');return response.json();
+   }));
+   if(selection!==replaySelection)return;
+   if(plans.source!==data.source)throw Error('配音指导来源不匹配');
+   if(data.title==='宫阙余烬'||data.title==='陈高'){
+    const palace=data.title==='宫阙余烬';
+    await attachTextDirectors(plans,(palace?'palace':'chen')+'-v2',['grok-4.3','deepseek-flash']);
+    for(const row of plans.rows){
+     if(!row.textDirectors.every(v=>v.result))throw Error('新版配音数据尚未对齐');
+     row.delivery={line:row.textDirectors[0].result.line,versions:row.textDirectors.map(v=>v.result)};
+     row.textDirectors=[];
+    }
+    if(selection!==replaySelection)return;
+   }
+   if(data.title==='宫阙余烬历史版'){
+    const response=await fetch('/replays/comparison/palace-delivery.json',{cache:'no-store'});
+    if(!response.ok)throw Error('双模型配音数据加载失败');
+    const takes=new Map((await response.json()).map(v=>[[v.record,v.start].join('|'),v]));
+    for(const row of plans.rows){
+     const take=takes.get([row.record,row.source_start].join('|'));
+     if(!take){row.deliveryPending=true;continue;}
+     if(take.text!==row.text||take.speaker!==row.speaker)throw Error('双模型配音与剧本不匹配');
+     row.delivery=take;
+    }
+    if(selection!==replaySelection)return;
+   }else if(data.title==='沈兰辞'){
+    const response=await fetch('/replays/comparison/zh-director-duel.json',{cache:'no-store'});
+    if(response.ok){
+     const comparisons=(await response.json()).filter(c=>c.session===data.title);
+     const levelName={L1:'轻',L3:'中',L5:'强'};
+     const lookup=new Map(refs.map(ref=>[ref.speaker+'|'+ref.label,ref]));
+     for(const c of comparisons){
+      const row=plans.rows[c.line-1];
+      if(!row||row.record!==c.record||row.text!==c.text||row.speaker!==c.speaker)continue;
+      const versions=[c.gpt,c.grok].map(v=>({...v,reference:lookup.get(c.speaker+'|'+v.style+' · '+levelName[v.level])}));
+      if(versions.every(v=>v.reference))row.duel={gpt:versions[0],grok:versions[1],status:c.gpt.style!==c.grok.style?'情绪不同':c.gpt.level!==c.grok.level?'仅强度不同':'选择一致'};
+     }
+    }
+    if(selection!==replaySelection)return;
+   }
+   data.director=plans;data.directorRefs=new Map(refs.map(r=>[r.speaker+'|'+r.style,r]));
+  }
+  replayData=data;
+  const model=$('replayModel');
+  model.querySelector('option[value="tipsy"]')?.remove();
+  model.querySelector('option[value="drama3-local"]')?.remove();
+  for(const option of model.options)option.disabled=false;
+  if(data.imported_audio){model.add(new Option('Drama3 自部署 · 已保存音频','drama3-local'));model.add(new Option('Tipsy · 已有音频','tipsy'));model.value='tipsy';}
+  else if(!model.value)model.value='drama3';
+  const help=$('replayAudioBar').querySelector('.help');
+  if(!help.dataset.defaultText)help.dataset.defaultText=help.textContent;
+  help.textContent=data.imported_audio?'Tipsy 与已生成版本均可连续播放；其他版本仅在点击“生成语音”时调用模型，按相同台词分段合成并保存在本机。':help.dataset.defaultText;
+  if($('replayBatchStatus'))$('replayBatchStatus').hidden=Boolean(data.imported_audio);
+  replayVoices.clear();
+  $('replaySelect').value=source;
+  try{sessionStorage.setItem('tts-replay-selected',source)}catch{}
+  renderReplay();
+ }catch(e){idle(e.message+'，请点击重新载入',true)}
+ finally{if(selection===replaySelection){$('replaySelect').disabled=false;$('reloadReplay').disabled=false;}}
+}
+async function loadReplays(){
+ $('replayBar').hidden=false;setupReplayAudio();
+ document.title='会话复现 · 陪伴聊天';
+ document.querySelector('h1').textContent='会话复现';
+ $('replaySelect').disabled=true;
+ try{
+  const promptConfig=await fetch('/docs/prompts/manifest.json',{cache:'no-store'});
+  if(!promptConfig.ok)throw Error('Prompt 版本加载失败');
+  replayPromptVersion=(await promptConfig.json()).version;
+  const res=await fetch('/conversations/index.json',{cache:'no-store'});
+  if(!res.ok)throw Error('会话列表加载失败');
+  const catalog=await res.json();
+  replayCatalog=catalog.conversations.filter(c=>c.language!=='zh'||['陈高','宫阙余烬'].includes(c.title));
+  let previous=null;try{previous=sessionStorage.getItem('tts-replay-selected')}catch{}
+  const requested=new URLSearchParams(location.search).get('conversation');
+  const initial=replayCatalog.find(c=>c.url==='/conversations/'+requested+'.json')||replayCatalog.find(c=>c.source===previous)||replayCatalog.find(c=>c.language==='zh')||replayCatalog[0];
+  $('replayLang').value=initial.language||'en';
+  await filterReplayLanguage(initial.source);
+ }catch(e){idle(e.message+'，请点击重新载入',true);$('replaySelect').disabled=false;}
+}
+async function filterReplayLanguage(preferred){
+ const lang=$('replayLang').value, originals=$('replayOriginals');
+ originals.querySelectorAll('audio').forEach(player=>player.pause());
+ originals.replaceChildren(node('span',(lang==='zh'?'中文':'英文')+'原始音色'));
+ for(const [speaker,label] of [['M00A','男声 M00A'],['F00A','女声 F00A']]){
+  const slot=node('span');originals.append(slot);addVoice(slot,original(speaker,lang),null,label);
+ }
+
+ const items=replayCatalog.filter(c=>(c.language||'en')===$('replayLang').value);
+ $('replaySelect').replaceChildren(...items.map(c=>new Option([c.title,c.chat_title,c.record_count+' 条记录',c.director_url?'已导演':''].filter(Boolean).join(' · '),c.source)));
+ if(items.length)await selectReplay(items.find(c=>c.source===preferred)?.source||items[0].source);
+}
+$('replayLang').onchange=()=>filterReplayLanguage();
+$('replaySelect').onchange=()=>{if($('replaySelect').value)selectReplay($('replaySelect').value)};
+$('reloadReplay').onclick=()=>{if(replayCatalog.length)selectReplay($('replaySelect').value||replayCatalog[0].source);else loadReplays()};
+async function initialize(){
+ try{await loadBank()}catch(e){idle(e.message,true)}
+ if(replayMode)await loadReplays();
+}
+initialize();
+</script></body></html>

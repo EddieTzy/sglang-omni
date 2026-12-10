@@ -1,0 +1,7 @@
+.env
+__pycache__/
+.replay-cache/
+.runtime/
+*.wav
+*.mp3
+*.pem

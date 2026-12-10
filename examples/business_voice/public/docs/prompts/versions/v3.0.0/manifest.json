@@ -1,0 +1,9 @@
+{
+  "version": "3.0.0",
+  "released_on": "2026-11-20",
+  "rules": "versions/v3.0.0/performance_rules.txt",
+  "tasks": {
+    "chat": "versions/v3.0.0/realtime_chat.txt",
+    "replay": "versions/v3.0.0/replay_director.txt"
+  }
+}
