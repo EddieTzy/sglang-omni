@@ -1,0 +1,60 @@
+Selected Persistent
+START Grouped
+Loading drama3-moe-next-grouped 0
+Loading drama3-moe-next-grouped 60
+Loading drama3-moe-next-grouped 120
+Grouped exact inputs complete
+GroupedBase Grouped c1 21 / 21 layout True
+GroupedBase Grouped c32 32 / 32 layout True
+Grouped 0 86.79958699985946 0.18793001893795155 41.128431254039526
+Grouped 1 88.05404150052709 0.19263450218366948 43.57310165445023
+Grouped 2 80.37442700060637 0.18435379089626192 48.075521209344096
+Grouped 3 84.36967899979209 0.18501169916248617 48.34182761323012
+START Persistent
+Loading drama3-moe-next-persistent 0
+Loading drama3-moe-next-persistent 60
+Loading drama3-moe-next-persistent 120
+Persistent exact inputs complete
+GroupedBase Persistent c1 21 / 21 layout True
+GroupedBase Persistent c32 32 / 32 layout True
+Persistent 0 78.30757700048707 0.177200021755131 40.54346194779585
+Persistent 1 78.43384399893694 0.18101048624385013 47.396580147417744
+Persistent 2 77.58743500107812 0.1799223522400602 48.964319466179504
+Persistent 3 79.1794464994382 0.18163799177529977 49.173240387927656
+START GroupedBaseEnd
+Loading drama3-moe-next-groupedbaseend 0
+Loading drama3-moe-next-groupedbaseend 60
+Loading drama3-moe-next-groupedbaseend 120
+GroupedBaseEnd exact inputs complete
+GroupedBase GroupedBaseEnd c1 21 / 21 layout True
+GroupedBase GroupedBaseEnd c32 32 / 32 layout True
+GroupedBaseEnd 0 80.70473750012752 0.18507609485378124 39.70999489951329
+GroupedBaseEnd 1 85.7653234997997 0.19031960470455642 46.699873220791254
+GroupedBaseEnd 2 82.09858050031471 0.18722963596541356 47.08283925937273
+GroupedBaseEnd 3 81.70709800106124 0.18750841033197474 47.363926403461235
+DONE
+Grouped [-0.0503952735757498, -0.005759937219536493, -0.00022220469820943833]
+Persistent [0.023505363519706224, 0.015991442136831013, 0.018261230100501846]
+Loading drama3-moe-next-groupconfirmbaseline 0
+Loading drama3-moe-next-groupconfirmbaseline 60
+Loading drama3-moe-next-groupconfirmbaseline 120
+GroupConfirmBaseline exact inputs complete
+GroupedBase GroupConfirmBaseline c1 21 / 21 layout True
+GroupedBase GroupConfirmBaseline c32 32 / 32 layout True
+HOLDOUT GroupConfirmBaseline 8 passed
+C32 natural-arrival warmup complete GroupConfirmBaseline
+SUSTAINED GroupConfirmBaseline 0 83.5470889996941 0.18676833351099717 47.92113139956996
+SUSTAINED GroupConfirmBaseline 1 82.3495760005244 0.18562718104468512 47.289728287897425
+SUSTAINED GroupConfirmBaseline 2 80.76844199968036 0.18313351919132054 48.43852628141158
+Loading drama3-moe-next-groupconfirmcandidate 0
+Loading drama3-moe-next-groupconfirmcandidate 60
+Loading drama3-moe-next-groupconfirmcandidate 120
+GroupConfirmCandidate exact inputs complete
+GroupedBase GroupConfirmCandidate c1 21 / 21 layout True
+GroupedBase GroupConfirmCandidate c32 32 / 32 layout True
+HOLDOUT GroupConfirmCandidate 8 passed
+C32 natural-arrival warmup complete GroupConfirmCandidate
+SUSTAINED GroupConfirmCandidate 0 80.96881199980999 0.1858209683176456 48.851181654013
+SUSTAINED GroupConfirmCandidate 1 81.70844600044802 0.18542427689965968 48.29535267385579
+SUSTAINED GroupConfirmCandidate 2 80.89704050053115 0.18389117193811808 48.05559804759
+Confirmed Persistent
