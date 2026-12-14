@@ -1,0 +1,29 @@
+[
+  {
+    "name": "m16n64s4",
+    "config": {
+      "BLOCK_SIZE_M": 16,
+      "BLOCK_SIZE_N": 64,
+      "BLOCK_SIZE_K": 128,
+      "GROUP_SIZE_M": 1,
+      "num_warps": 4,
+      "num_stages": 4
+    }
+  },
+  {
+    "name": "tma_up_mixed_down64s4",
+    "tma": "up",
+    "config": {
+      "BLOCK_SIZE_M": 16,
+      "BLOCK_SIZE_N": 128,
+      "BLOCK_SIZE_K": 128,
+      "GROUP_SIZE_M": 1,
+      "num_warps": 4,
+      "num_stages": 3
+    },
+    "down_config": {
+      "BLOCK_SIZE_N": 64,
+      "num_stages": 4
+    }
+  }
+]

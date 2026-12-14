@@ -1,0 +1,27 @@
+--- a/python/sglang/srt/layers/moe/moe_runner/triton_utils/fused_moe.py
++++ b/python/sglang/srt/layers/moe/moe_runner/triton_utils/fused_moe.py
+@@ -496,6 +496,24 @@
+         per_channel_quant=per_channel_quant,
+         return_down_config=True,
+     )
++    if (num_tokens <= 32 and use_fp8_w8a8 and tuple(block_shape or ()) == (128, 128)
++            and tuple(w1.shape) == (256, 1024, 2048)
++            and tuple(w2.shape) == (256, 2048, 512)):
++        config = dict(config)
++        down_config = dict(down_config or config)
++        config['BLOCK_SIZE_M'] = 16
++        down_config['BLOCK_SIZE_M'] = 16
++        config['BLOCK_SIZE_N'] = 64
++        down_config['BLOCK_SIZE_N'] = 64
++        config['BLOCK_SIZE_K'] = 128
++        down_config['BLOCK_SIZE_K'] = 128
++        config['GROUP_SIZE_M'] = 1
++        down_config['GROUP_SIZE_M'] = 1
++        config['num_warps'] = 4
++        down_config['num_warps'] = 4
++        config['num_stages'] = 4
++        down_config['num_stages'] = 4
++        logger.warning_once("MoE14 m16n64s4 active up=%s down=%s", str(config), str(down_config))
+     # Copy config to avoid mutating the lru_cached dict returned by
+     # get_moe_configs; we pop USE_TMA below.
+     config = dict(config)

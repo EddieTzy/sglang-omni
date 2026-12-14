@@ -1,0 +1,10 @@
+{
+  "image": "sha256:a6c8e354eccfd5104ac6e29510f5e996dc5606d00d7851461b9108c02f5b86b9",
+  "running": false,
+  "source_sha256": "6efcfb8ed73b3bcafaad2b67fd95d46774d82ee35dc5eec437a59c7b79f90c42",
+  "configuration_logs": [
+    "2026-12-14 02:35:50,815 [WARNING] sglang.srt.layers.moe.moe_runner.triton_utils.fused_moe: MoE14 m16n64s4 active up={'BLOCK_SIZE_M': 16, 'BLOCK_SIZE_N': 64, 'BLOCK_SIZE_K': 128, 'GROUP_SIZE_M': 1, 'num_warps': 4, 'num_stages': 4} down={'BLOCK_SIZE_M': 16, 'BLOCK_SIZE_N': 64, 'BLOCK_SIZE_K': 128, 'GROUP_SIZE_M': 1, 'num_warps': 4, 'num_stages': 4}"
+  ],
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 580.196.07, 0 %, 0 MiB",
+  "active_containers": []
+}

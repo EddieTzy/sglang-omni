@@ -1,0 +1,31 @@
+{
+  "choice": {
+    "name": "m16n64s4",
+    "config": {
+      "BLOCK_SIZE_M": 16,
+      "BLOCK_SIZE_N": 64,
+      "BLOCK_SIZE_K": 128,
+      "GROUP_SIZE_M": 1,
+      "num_warps": 4,
+      "num_stages": 4
+    }
+  },
+  "original": {
+    "first_ms": 81.91936350021933,
+    "mean_rtf": 0.18694350165557885,
+    "throughput": 47.63033055598578,
+    "c32_mean_rtf": 0.6473189403529566
+  },
+  "candidate": {
+    "first_ms": 81.03329650020896,
+    "mean_rtf": 0.18206133292462537,
+    "throughput": 48.34778578041385,
+    "c32_mean_rtf": 0.6385434313752665
+  },
+  "changes": {
+    "c1_first_percent": -1.0816331599158513,
+    "c1_rtf_percent": -2.6115744530924134,
+    "c32_rtf_percent": -1.355670046191626,
+    "c32_throughput_percent": 1.506299066274086
+  }
+}
