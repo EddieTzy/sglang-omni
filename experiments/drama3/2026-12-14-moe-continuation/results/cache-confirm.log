@@ -1,0 +1,23 @@
+Loading drama3-moe-next-cacheconfirmbaseline 0
+Loading drama3-moe-next-cacheconfirmbaseline 60
+Loading drama3-moe-next-cacheconfirmbaseline 120
+CacheConfirmBaseline exact inputs complete
+Reference CacheConfirmBaseline c1 21 / 21 layout True
+Reference CacheConfirmBaseline c32 32 / 32 layout True
+HOLDOUT CacheConfirmBaseline 8 passed
+C32 natural-arrival warmup complete CacheConfirmBaseline
+SUSTAINED CacheConfirmBaseline 0 79.5517009996729 0.18295594142999083 48.640146175198076
+SUSTAINED CacheConfirmBaseline 1 79.29276750019199 0.1818983631313806 48.333727647631996
+SUSTAINED CacheConfirmBaseline 2 80.3727020002043 0.18399380896387135 48.35123125297156
+Loading drama3-moe-next-cacheconfirmcandidate 0
+Loading drama3-moe-next-cacheconfirmcandidate 60
+Loading drama3-moe-next-cacheconfirmcandidate 120
+CacheConfirmCandidate exact inputs complete
+Reference CacheConfirmCandidate c1 21 / 21 layout True
+Reference CacheConfirmCandidate c32 32 / 32 layout True
+HOLDOUT CacheConfirmCandidate 8 passed
+C32 natural-arrival warmup complete CacheConfirmCandidate
+SUSTAINED CacheConfirmCandidate 0 80.26808399972651 0.18325183088471148 48.05977231658776
+SUSTAINED CacheConfirmCandidate 1 86.64915550025398 0.1858433900568402 48.599302522713124
+SUSTAINED CacheConfirmCandidate 2 76.67817200035643 0.1785226842944569 48.543459516214895
+CACHE CONFIRM COMPLETE

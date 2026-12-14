@@ -1,0 +1,57 @@
+START Reference None
+Loading drama3-moe-next-reference 0
+Loading drama3-moe-next-reference 60
+Loading drama3-moe-next-reference 120
+Loading drama3-moe-next-reference 180
+Loading drama3-moe-next-reference 240
+Reference exact inputs complete
+Frozen baseline reproduces previous codes and PCM {'c1': True, 'c32': True, 'layout': True}
+Reference 0 80.59704049998118 0.18386987589565346 39.42135659373351
+Reference 1 79.9706920000176 0.18273100923129473 48.75657195285437
+Reference 2 80.0392250000641 0.1829911733821335 48.026821544809906
+Reference 3 80.17247300000463 0.18586066768446186 48.48593709558987
+START Up7 {'up': {'num_stages': 7}}
+Loading drama3-moe-next-up7 0
+Loading drama3-moe-next-up7 60
+Loading drama3-moe-next-up7 120
+Up7 exact inputs complete
+Reference Up7 c1 21 / 21 layout True
+Reference Up7 c32 32 / 32 layout True
+Up7 0 86.2355924999747 0.18744730074717858 39.46575782610812
+Up7 1 81.09797200006597 0.18421632690845324 48.14324054634193
+Up7 2 80.01636599999529 0.18457795269225732 47.915579754728476
+Up7 3 81.0598340000297 0.18427699557669885 46.980824465398186
+START Up5Down2 {'up': {'num_stages': 5}, 'down': {'num_stages': 2}}
+Loading drama3-moe-next-up5down2 0
+Loading drama3-moe-next-up5down2 60
+Loading drama3-moe-next-up5down2 120
+Up5Down2 exact inputs complete
+Reference Up5Down2 c1 21 / 21 layout True
+Reference Up5Down2 c32 32 / 32 layout True
+Up5Down2 0 81.57061400004295 0.18525793844237917 41.7651936348936
+Up5Down2 1 78.31147399997462 0.17885463319498388 44.118640816386026
+Up5Down2 2 80.39754500009622 0.1825967173557768 48.25600276321389
+Up5Down2 3 82.65177449993644 0.18426599884867226 46.929874047811566
+START Fusion {'fuse': True}
+Loading drama3-moe-next-fusion 0
+Loading drama3-moe-next-fusion 60
+Loading drama3-moe-next-fusion 120
+Fusion exact inputs complete
+Reference Fusion c1 21 / 21 layout True
+Reference Fusion c32 32 / 32 layout True
+Fusion 0 80.5539385000884 0.179657929882712 39.31694841677707
+Fusion 1 81.2882965000199 0.18390932135140262 47.72871149092408
+Fusion 2 80.63172800007123 0.18357718703416492 47.79935181517965
+Fusion 3 79.79593049992673 0.1831245245973699 48.159137992793134
+START Reference2 None
+Loading drama3-moe-next-reference2 0
+Loading drama3-moe-next-reference2 60
+Loading drama3-moe-next-reference2 120
+Reference2 exact inputs complete
+Reference Reference2 c1 21 / 21 layout True
+Reference Reference2 c32 32 / 32 layout True
+Reference2 0 81.06924500009427 0.18474845499359974 41.75120416864566
+Reference2 1 80.66186299993205 0.18463262476044573 44.58083683246603
+Reference2 2 79.40110999993522 0.1837363075959201 47.249171203100744
+Reference2 3 80.08606649991634 0.1787112395210118 48.53117368820561
+SERVICE COMPLETE

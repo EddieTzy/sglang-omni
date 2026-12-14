@@ -1,0 +1,18 @@
+{
+  "baseline_source_sha256": "6efcfb8ed73b3bcafaad2b67fd95d46774d82ee35dc5eec437a59c7b79f90c42",
+  "profiles": {
+    "c1": {
+      "kernel_count": 392892,
+      "moe_cumulative_share": 0.11924717656354838,
+      "source": "tts_engine_pid176_rank0.trace.json.gz"
+    },
+    "c32": {
+      "kernel_count": 760027,
+      "moe_cumulative_share": 0.40544162562895514,
+      "source": "tts_engine_pid176_rank0.trace.json"
+    }
+  },
+  "gpu": "0 %, 0 MiB",
+  "active_containers": [],
+  "c32_recovery": "complete plain JSON parsed; empty second-session trace and interrupted gzip excluded"
+}

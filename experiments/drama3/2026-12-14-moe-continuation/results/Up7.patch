@@ -1,0 +1,11 @@
+--- a/python/sglang/srt/layers/moe/moe_runner/triton_utils/fused_moe.py
++++ b/python/sglang/srt/layers/moe/moe_runner/triton_utils/fused_moe.py
+@@ -511,7 +511,7 @@
+         down_config['GROUP_SIZE_M'] = 1
+         config['num_warps'] = 4
+         down_config['num_warps'] = 4
+-        config['num_stages'] = 4
++        config['num_stages'] = 7
+         down_config['num_stages'] = 4
+         logger.warning_once("MoE14 m16n64s4 active up=%s down=%s", str(config), str(down_config))
+     # Copy config to avoid mutating the lru_cached dict returned by

@@ -33,7 +33,7 @@ def candidate_source(choice):
     compile(result,fused_path,'exec')
     return result
 
-def create_next(label,choice):
+def create_next(label,choice,kernel_override=None):
     dest=out/label
     dest.mkdir(exist_ok=True)
     text=baseline_source if choice is None else candidate_source(choice)
@@ -49,6 +49,17 @@ def create_next(label,choice):
     binds={entry.split(':')[1]:entry for entry in host['Binds']}
     binds['/verify']=str(dest)+':/verify'
     binds[fused_path]=str(file)+':'+fused_path+':ro'
+    if kernel_override is not None:
+        kernel_path='/sgl-workspace/sglang/python/sglang/kernels/ops/moe/fused_moe_triton_kernels.py'
+        kernel_file=out/(label+'-kernel.py')
+        original_kernel,modified_kernel=kernel_override
+        compile(modified_kernel,kernel_path,'exec')
+        kernel_file.write_text(modified_kernel)
+        binds[kernel_path]=str(kernel_file)+':'+kernel_path+':ro'
+        (out/(label+'-kernel.patch')).write_text(''.join(difflib.unified_diff(
+            original_kernel.splitlines(True),modified_kernel.splitlines(True),
+            fromfile='a/python/sglang/kernels/ops/moe/fused_moe_triton_kernels.py',
+            tofile='b/python/sglang/kernels/ops/moe/fused_moe_triton_kernels.py')))
     host['Binds']=list(binds.values())
     name='drama3-moe-next-'+label.lower()
     assert name not in docker('ps','-a','--format','{{.Names}}').splitlines(), 'trial label already exists'

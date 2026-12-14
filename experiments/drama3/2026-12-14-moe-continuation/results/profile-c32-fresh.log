@@ -1,0 +1,19 @@
+Loading drama3-moe-next-reference2 0
+Loading drama3-moe-next-reference2 60
+Traceback (most recent call last):
+  File "/home/tzy/drama3-profile-dec13/analyze_torch.py", line 10, in <module>
+    with gzip.open(path,'rt') as file:trace=json.load(file)
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/gzip.py", line 61, in open
+    binary_file = GzipFile(filename, gz_mode, compresslevel)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/gzip.py", line 192, in __init__
+    fileobj = self.myfileobj = builtins.open(filename, mode or 'rb')
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/home/tzy/drama3-profile-dec13/profiles/moe-continuation-c32-fresh/tts_engine_pid176_rank0.trace.json.gz'
+Traceback (most recent call last):
+  File "/home/tzy/drama3-profile-dec13/moe-continuation/profile_c32_fresh.py", line 39, in <module>
+    subprocess.run(['python3',str(root/'analyze_torch.py'),str(directory)],check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['python3', '/home/tzy/drama3-profile-dec13/analyze_torch.py', '/home/tzy/drama3-profile-dec13/profiles/moe-continuation-c32-fresh']' returned non-zero exit status 1.

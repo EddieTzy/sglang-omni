@@ -1,0 +1,79 @@
+ROUTING 1 unique_experts 8 distinct_routes 1
+Using default MoE kernel config. Performance might be sub-optimal! Config file not found at /sgl-workspace/sglang/python/sglang/srt/layers/moe/moe_runner/triton_utils/configs/triton_3_8_0/E=256,N=512,device_name=NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition,dtype=fp8_w8a8,block_shape=[128, 128].json, you can create them with https://github.com/sgl-project/sglang/tree/main/benchmark/kernels/fused_moe_triton
+Using default MoE kernel config. Performance might be sub-optimal! Config file not found at /sgl-workspace/sglang/python/sglang/srt/layers/moe/moe_runner/triton_utils/configs/triton_3_8_0/E=256,N=512,device_name=NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition,dtype=fp8_w8a8,block_shape=[128, 128]_down.json, you can create them with https://github.com/sgl-project/sglang/tree/main/benchmark/kernels/fused_moe_triton
+INPUT 1 {'hidden_states': ([1, 2048], 'torch.bfloat16'), 'w1': ([256, 1024, 2048], 'torch.float8_e4m3fn'), 'w2': ([256, 2048, 512], 'torch.float8_e4m3fn'), 'topk_weights': ([1, 8], 'torch.float32'), 'topk_ids': ([1, 8], 'torch.int32'), 'w1_scale': ([256, 8, 16], 'torch.float32'), 'w2_scale': ([256, 16, 4], 'torch.float32')}
+RESULT 1 baseline True 1.0 0.9981263436124197 
+RESULT 1 up_stages_3 True 1.0 1.00025891841309 
+RESULT 1 up_stages_5 True 0.9787233976677615 1.000905775543723 
+RESULT 1 up_stages_6 True 0.978260862688131 1.0018790592610323 
+RESULT 1 up_stages_7 True 0.9565217253762619 1.0016174175943389 
+RESULT 1 up_stages_8 True 0.978260862688131 1.0024609690145412 
+RESULT 1 down_stages_1 True 1.0 1.0027842588637708 
+RESULT 1 down_stages_2 True 1.0 0.9991589900433796 
+RESULT 1 down_stages_3 True 0.978260862688131 0.9996116022522489 
+RESULT 1 down_stages_5 True 0.978260862688131 1.001489247729087 
+RESULT 1 group_2 True 1.0 1.0012291313220871 
+RESULT 1 group_4 True 1.0222222294083532 0.9995469371814175 
+RESULT 1 group_8 True 1.0 0.9996762505080448 
+RESULT 1 group_16 True 1.0222222294083532 0.9996115771006795 
+RESULT 1 group_32 True 1.021739137311869 1.0007775001451324 
+RESULT 1 warps_2 True 1.021739137311869 1.1236246038186877 
+RESULT 1 warps_8 True 1.0222222294083532 1.0034958208957023 
+RESULT 1 up_n_32 True 0.978260862688131 1.0016800636062766 
+RESULT 1 down_n_32 True 1.0 0.999741064837847 
+RESULT 1 up_n_128 True 1.021739137311869 1.2465248216701243 
+RESULT 1 down_n_128 True 1.0222222294083532 1.0020049154943116 
+Up MoE TMA is enabled (USE_TMA=true in the up-projection config). This requires a config produced by the updated tuning script. 
+RESULT 1 tma_up True 0.9789402156720327 1.0020053045444073 
+Down MoE TMA is enabled (USE_TMA=true in the down-projection config).
+RESULT 1 tma_down True 1.037350285504684 0.9994176295697366 
+RESULT 1 tma_both True 0.9775815097042292 1.000776604396274 
+RESULT 1 l2_only True 1.0 0.9996762950158838 
+RESULT 1 l1_l2 True 1.0 0.9996115519458524 
+RESULT 1 streaming True 0.978260862688131 0.9991602996812111 
+RESULT 1 retain True 1.021739137311869 1.0014255897893445 
+RESULT 1 up5_down2 True 0.9777777705916469 1.000775049481962 
+RESULT 1 up5_down3 True 0.978260862688131 1.001166159472474 
+RESULT 1 up6_down2 True 0.978260862688131 1.0026440024614254 
+RESULT 1 up6_down3 True 0.978260862688131 0.9990371112140731 
+RESULT 1 transpose_w1 True 1.1094493151756035 1.2460106675812026 
+RESULT 1 transpose_w2 True 1.0666666882250593 1.1211139148638476 
+RESULT 1 transpose_both True 1.1304347447847203 1.2519909922502142 
+ROUTING 32 unique_experts 103 distinct_routes 28
+INPUT 32 {'hidden_states': ([32, 2048], 'torch.bfloat16'), 'w1': ([256, 1024, 2048], 'torch.float8_e4m3fn'), 'w2': ([256, 2048, 512], 'torch.float8_e4m3fn'), 'topk_weights': ([32, 8], 'torch.float32'), 'topk_ids': ([32, 8], 'torch.int32'), 'w1_scale': ([256, 8, 16], 'torch.float32'), 'w2_scale': ([256, 16, 4], 'torch.float32')}
+RESULT 32 baseline True 1.0 0.9994282234982416 
+RESULT 32 up_stages_3 True 1.0 0.9999907914868258 
+RESULT 32 up_stages_5 True 1.0 0.9984642519542183 
+RESULT 32 up_stages_6 True 1.0 1.0011206210771046 
+RESULT 32 up_stages_7 True 1.0 1.00273464651799 
+RESULT 32 up_stages_8 True 1.0 1.0013694864188876 
+RESULT 32 down_stages_1 True 1.0 0.9934924593898952 
+RESULT 32 down_stages_2 True 0.9965156529424023 0.9914744107962031 
+RESULT 32 down_stages_3 True 1.0 0.9941993936032619 
+RESULT 32 down_stages_5 True 1.0139860189673533 1.0156666444528566 
+RESULT 32 group_2 True 0.9965156529424023 0.9986348969114887 
+RESULT 32 group_4 True 0.9965156529424023 0.9932181829143719 
+RESULT 32 group_8 True 1.0 0.9963348375164196 
+RESULT 32 group_16 True 1.0 0.9933419161644557 
+RESULT 32 group_32 True 1.0 1.0004657772597894 
+RESULT 32 warps_2 True 1.0 1.00094992164263 
+RESULT 32 warps_8 True 1.0034843470575976 1.004704208242807 
+RESULT 32 up_n_32 True 1.0 0.9956698132072244 
+RESULT 32 down_n_32 True 1.0209790793318534 1.0256671857011543 
+RESULT 32 up_n_128 True 1.0034843470575976 1.0041507951338149 
+RESULT 32 down_n_128 True 1.0209058795314385 1.0250490577179379 
+RESULT 32 tma_up True 1.0 0.9936116083892436 
+RESULT 32 tma_down True 0.9965156529424023 0.9953882363742582 
+RESULT 32 tma_both True 1.0 0.993085870035581 
+RESULT 32 l2_only True 1.0 0.9994281100997323 
+RESULT 32 l1_l2 True 1.0 0.9935292362321535 
+RESULT 32 streaming True 1.0 1.00000460325886 
+RESULT 32 retain True 1.0 0.9937947978376732 
+RESULT 32 up5_down2 True 0.9930313058848046 0.992349344805319 
+RESULT 32 up5_down3 True 1.0 0.9938454026863724 
+RESULT 32 up6_down2 True 0.99650346981775 0.9954107925858731 
+RESULT 32 up6_down3 True 0.99650346981775 0.9946453548403413 
+RESULT 32 transpose_w1 True 1.027874573646634 1.0155880362433456 
+RESULT 32 transpose_w2 True 1.0 1.0003504861965136 
+RESULT 32 transpose_both True 1.038327513412353 1.0193458161705602 
+MICRO COMPLETE

@@ -1,0 +1,34 @@
+START CACHE CacheStreaming
+Loading drama3-moe-next-cachestreaming 0
+Loading drama3-moe-next-cachestreaming 60
+Loading drama3-moe-next-cachestreaming 120
+CacheStreaming exact inputs complete
+Reference CacheStreaming c1 21 / 21 layout True
+Reference CacheStreaming c32 32 / 32 layout True
+CacheStreaming 0 82.93241799992757 0.18549478481502438 39.74634186464604
+CacheStreaming 1 84.83064749998448 0.18913223211642585 47.487967860099424
+CacheStreaming 2 80.12498799962486 0.1802462575144725 48.95328264877567
+CacheStreaming 3 81.43172799964304 0.1838184469050176 47.09223072387673
+START CACHE CacheL2
+Loading drama3-moe-next-cachel2 0
+Loading drama3-moe-next-cachel2 60
+Loading drama3-moe-next-cachel2 120
+CacheL2 exact inputs complete
+Reference CacheL2 c1 21 / 21 layout True
+Reference CacheL2 c32 32 / 32 layout True
+CacheL2 0 79.96528050034613 0.18140642268931104 39.86877355518214
+CacheL2 1 79.2516669998804 0.18292432766417233 48.37761972235812
+CacheL2 2 79.31288750023668 0.18151526145479163 49.42977804004698
+CacheL2 3 79.65113699992799 0.18124767980366446 48.14952796654259
+START CACHE CacheReference
+Loading drama3-moe-next-cachereference 0
+Loading drama3-moe-next-cachereference 60
+Loading drama3-moe-next-cachereference 120
+CacheReference exact inputs complete
+Reference CacheReference c1 21 / 21 layout True
+Reference CacheReference c32 32 / 32 layout True
+CacheReference 0 80.18953400005557 0.18247005999873614 39.69401369810986
+CacheReference 1 81.23366850031744 0.18538632451654363 47.99992855190715
+CacheReference 2 80.42584500026351 0.18396995753610937 48.79091678380713
+CacheReference 3 80.2471670003797 0.18290955079827043 48.70245134734575
+CACHE COMPLETE

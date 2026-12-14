@@ -1,0 +1,83 @@
+{
+  "container": "drama3-moe-next-reference2",
+  "c1_run": "moe-continuation-final-c1",
+  "before_c32": {
+    "status": "healthy",
+    "running": true,
+    "stages": [
+      "preprocessing",
+      "tts_engine",
+      "vocoder"
+    ],
+    "entry_stage": "preprocessing",
+    "total_requests": 32,
+    "pending_completions": 32,
+    "request_states": {
+      "running": 32
+    },
+    "stream_delivery": {
+      "stream_backlog_bytes": 0,
+      "open_stream_count": 0,
+      "generation_finished_stream_count": 0,
+      "longest_reader_idle_s": 0.0,
+      "failed_stream_count": 0
+    }
+  },
+  "end_c32_window": {
+    "status": "healthy",
+    "running": true,
+    "stages": [
+      "preprocessing",
+      "tts_engine",
+      "vocoder"
+    ],
+    "entry_stage": "preprocessing",
+    "total_requests": 32,
+    "pending_completions": 32,
+    "request_states": {
+      "running": 32
+    },
+    "stream_delivery": {
+      "stream_backlog_bytes": 0,
+      "open_stream_count": 0,
+      "generation_finished_stream_count": 0,
+      "longest_reader_idle_s": 0.0,
+      "failed_stream_count": 0
+    }
+  },
+  "c32_pcm_bytes": [
+    937984,
+    1257472,
+    872448,
+    1568768,
+    995328,
+    1122304,
+    880640,
+    1540096,
+    970752,
+    1245184,
+    970752,
+    1646592,
+    1011712,
+    1191936,
+    909312,
+    1667072,
+    1081344,
+    1077248,
+    999424,
+    1630208,
+    1069056,
+    1146880,
+    913408,
+    1626112,
+    1032192,
+    1134592,
+    929792,
+    1675264,
+    962560,
+    1097728,
+    860160,
+    1695744
+  ],
+  "c32_run": "moe-continuation-final-c32"
+}

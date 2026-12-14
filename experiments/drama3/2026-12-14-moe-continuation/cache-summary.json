@@ -1,0 +1,47 @@
+{
+  "conclusion": "no additional reproducible gain",
+  "conclusion_zh": "\u672c\u8f6e\u672a\u786e\u8ba4\u51fa\u76f8\u5bf9\u56db\u7ea7\u6d41\u6c34\u57fa\u7ebf\u7684\u65b0\u589e\u7a33\u5b9a\u6536\u76ca\uff0c\u4fdd\u7559\u5df2\u4fdd\u5b58\u7248\u672c\u3002",
+  "baseline": {
+    "first_ms": 79.5517009996729,
+    "mean_rtf": 0.18295594142999083,
+    "throughput": 48.35123125297156,
+    "c32_mean_rtf": 0.637936293856702
+  },
+  "candidate": {
+    "first_ms": 80.26808399972651,
+    "mean_rtf": 0.18325183088471148,
+    "throughput": 48.543459516214895,
+    "c32_mean_rtf": 0.6357890159662435
+  },
+  "changes_percent": {
+    "first_ms": 0.9005250560972344,
+    "mean_rtf": 0.16172716360449702,
+    "throughput": 0.3975664285312819,
+    "c32_mean_rtf": -0.33659754291089916
+  },
+  "paired_changes_percent": [
+    {
+      "first_ms": 0.9005250560972344,
+      "mean_rtf": 0.16172716360449702,
+      "throughput": -1.1931992484559006,
+      "c32_mean_rtf": 1.401423058633422
+    },
+    {
+      "first_ms": 9.277501885710059,
+      "mean_rtf": 2.168808370535036,
+      "throughput": 0.5494607761628689,
+      "c32_mean_rtf": -0.5004540675692004
+    },
+    {
+      "first_ms": -4.596747288449354,
+      "mean_rtf": -2.973537370754009,
+      "throughput": 0.3975664285312819,
+      "c32_mean_rtf": -0.5013870820420596
+    }
+  ],
+  "initial_timed_c1_pcm_identical": 24,
+  "initial_timed_c1_count": 24,
+  "exact_c1": 21,
+  "exact_c32": 32,
+  "holdout": 8
+}

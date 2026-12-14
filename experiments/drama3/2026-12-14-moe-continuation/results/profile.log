@@ -1,0 +1,9 @@
+Loading drama3-moe-next-reference2 0
+Loading drama3-moe-next-reference2 60
+python3: can't open file '/home/tzy/drama3-profile-dec13/analyze_torch.py': [Errno 2] No such file or directory
+Traceback (most recent call last):
+  File "/home/tzy/drama3-profile-dec13/moe-continuation/profile_followup.py", line 70, in <module>
+    subprocess.run(['python3',str(root/'analyze_torch.py'),str(directory)],check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['python3', '/home/tzy/drama3-profile-dec13/analyze_torch.py', '/home/tzy/drama3-profile-dec13/profiles/moe-continuation-final-c1']' returned non-zero exit status 2.

@@ -1,0 +1,14 @@
+{
+  "CacheStreaming": {
+    "c1": true,
+    "c32": true
+  },
+  "CacheL2": {
+    "c1": true,
+    "c32": true
+  },
+  "CacheReference": {
+    "c1": true,
+    "c32": true
+  }
+}

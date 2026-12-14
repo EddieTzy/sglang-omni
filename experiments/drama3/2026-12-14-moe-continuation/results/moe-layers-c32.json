@@ -1,0 +1,136 @@
+{
+  "layers": 9040,
+  "total_join": 16800,
+  "median_us": {
+    "gate": 4.704,
+    "gate_splitk": 3.775,
+    "top8": 2.528,
+    "align": 3.136,
+    "sort_ids": 1.663,
+    "quant1": 1.472,
+    "fc1": 168.544,
+    "silu": 22.785,
+    "quant2": 1.504,
+    "fc2": 74.656,
+    "reduce": 1.888,
+    "routing_union": 9.246,
+    "reorder_union": 4.8,
+    "expert_union": 245.505,
+    "merge_union": 3.487,
+    "shared_copy": 0.928,
+    "shared_branch": 16.929,
+    "route_branch": 262.814,
+    "join": 2.72,
+    "branch_overlap": 16.512,
+    "span": 264.784,
+    "fc1_fc2_union": 244.176,
+    "silu_quant2_exclusive": 2.016,
+    "all_quant_exclusive": 0.704,
+    "sort_exclusive": 0.097
+  },
+  "nonmatching_patterns": [],
+  "representative_layer": [
+    {
+      "stream": "routed",
+      "op": "gate",
+      "start_us": 0.128,
+      "end_us": 5.92
+    },
+    {
+      "stream": "routed",
+      "op": "gate_splitk",
+      "start_us": 4.384,
+      "end_us": 8.128
+    },
+    {
+      "stream": "routed",
+      "op": "top8",
+      "start_us": 6.88,
+      "end_us": 9.76
+    },
+    {
+      "stream": "routed",
+      "op": "align",
+      "start_us": 9.855,
+      "end_us": 12.991
+    },
+    {
+      "stream": "routed",
+      "op": "sort_ids",
+      "start_us": 13.119,
+      "end_us": 14.719
+    },
+    {
+      "stream": "routed",
+      "op": "quant1",
+      "start_us": 14.527,
+      "end_us": 15.936
+    },
+    {
+      "stream": "routed",
+      "op": "fc1",
+      "start_us": 15.775,
+      "end_us": 188.063
+    },
+    {
+      "stream": "routed",
+      "op": "silu",
+      "start_us": 151.455,
+      "end_us": 189.662
+    },
+    {
+      "stream": "routed",
+      "op": "quant2",
+      "start_us": 188.832,
+      "end_us": 190.399
+    },
+    {
+      "stream": "routed",
+      "op": "fc2",
+      "start_us": 190.208,
+      "end_us": 261.6
+    },
+    {
+      "stream": "routed",
+      "op": "reduce",
+      "start_us": 261.376,
+      "end_us": 263.231
+    },
+    {
+      "stream": "shared",
+      "op": "copy",
+      "start_us": 0.0,
+      "end_us": 1.12
+    },
+    {
+      "stream": "shared",
+      "op": "linear",
+      "start_us": 1.248,
+      "end_us": 7.68
+    },
+    {
+      "stream": "shared",
+      "op": "splitk",
+      "start_us": 7.775,
+      "end_us": 10.111
+    },
+    {
+      "stream": "shared",
+      "op": "silu",
+      "start_us": 9.088,
+      "end_us": 10.944
+    },
+    {
+      "stream": "shared",
+      "op": "linear",
+      "start_us": 11.04,
+      "end_us": 16.864
+    },
+    {
+      "stream": "join",
+      "op": "join",
+      "start_us": 262.11,
+      "end_us": 264.8
+    }
+  ]
+}

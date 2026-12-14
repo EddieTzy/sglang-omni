@@ -1,0 +1,81 @@
+{
+  "run": "moe-continuation-c32-fresh",
+  "container": "drama3-moe-next-reference2",
+  "mode": "fresh worker, complete 32-request wave",
+  "early_wave": {
+    "status": "healthy",
+    "running": true,
+    "stages": [
+      "preprocessing",
+      "tts_engine",
+      "vocoder"
+    ],
+    "entry_stage": "preprocessing",
+    "total_requests": 32,
+    "pending_completions": 32,
+    "request_states": {
+      "running": 32
+    },
+    "stream_delivery": {
+      "stream_backlog_bytes": 0,
+      "open_stream_count": 0,
+      "generation_finished_stream_count": 0,
+      "longest_reader_idle_s": 0.0,
+      "failed_stream_count": 0
+    }
+  },
+  "pcm_bytes": [
+    1105920,
+    1286144,
+    897024,
+    1527808,
+    1003520,
+    1179648,
+    868352,
+    1564672,
+    1101824,
+    1224704,
+    942080,
+    1495040,
+    942080,
+    1208320,
+    909312,
+    1650688,
+    1044480,
+    1261568,
+    970752,
+    1515520,
+    954368,
+    1216512,
+    937984,
+    1536000,
+    991232,
+    1216512,
+    864256,
+    1675264,
+    1040384,
+    1273856,
+    892928,
+    1634304
+  ],
+  "after_wave": {
+    "status": "healthy",
+    "running": true,
+    "stages": [
+      "preprocessing",
+      "tts_engine",
+      "vocoder"
+    ],
+    "entry_stage": "preprocessing",
+    "total_requests": 0,
+    "pending_completions": 0,
+    "request_states": {},
+    "stream_delivery": {
+      "stream_backlog_bytes": 0,
+      "open_stream_count": 0,
+      "generation_finished_stream_count": 0,
+      "longest_reader_idle_s": 0.0,
+      "failed_stream_count": 0
+    }
+  }
+}

@@ -1,0 +1,2368 @@
+[
+  {
+    "m": 1,
+    "choice": {
+      "name": "baseline"
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.50986671447754,
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.47893289724986
+      },
+      {
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.474666198094685,
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.51306649049123
+      },
+      {
+        "base_cold_us": 45.3759990632534,
+        "base_hot_us": 16.51413341363271,
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.49066706498464
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 0.9981263436124197
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "up_stages_3",
+      "up_config": {
+        "num_stages": 3
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.475733121236164,
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.472533345222473
+      },
+      {
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.486400365829468,
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.47040049235026
+      },
+      {
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.47893289724986,
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.48319959640503
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 1.00025891841309
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "up_stages_5",
+      "up_config": {
+        "num_stages": 5
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 48.128001391887665,
+        "base_hot_us": 16.4874662955602,
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.502400239308674
+      },
+      {
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.501333316167194,
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.473600268363953
+      },
+      {
+        "base_cold_us": 47.07200080156326,
+        "base_hot_us": 16.501333316167194,
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.499200463294983
+      }
+    ],
+    "cold_ratio": 0.9787233976677615,
+    "hot_ratio": 1.000905775543723
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "up_stages_6",
+      "up_config": {
+        "num_stages": 6
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.461867094039917,
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.492799917856853
+      },
+      {
+        "candidate_cold_us": 45.05600035190582,
+        "candidate_hot_us": 16.475733121236164,
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.49066706498464
+      },
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.468266646067303,
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.51520033677419
+      }
+    ],
+    "cold_ratio": 0.978260862688131,
+    "hot_ratio": 1.0018790592610323
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "up_stages_7",
+      "up_config": {
+        "num_stages": 7
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.4874662955602,
+        "candidate_cold_us": 45.05600035190582,
+        "candidate_hot_us": 16.51413341363271
+      },
+      {
+        "candidate_cold_us": 45.05600035190582,
+        "candidate_hot_us": 16.50879979133606,
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.48960014184316
+      },
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.477866967519123,
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.521599888801575
+      }
+    ],
+    "cold_ratio": 0.9565217253762619,
+    "hot_ratio": 1.0016174175943389
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "up_stages_8",
+      "up_config": {
+        "num_stages": 8
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.506666938463848,
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.523733735084534
+      },
+      {
+        "candidate_cold_us": 45.05600035190582,
+        "candidate_hot_us": 16.51093363761902,
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.47040049235026
+      },
+      {
+        "base_cold_us": 45.3759990632534,
+        "base_hot_us": 16.477866967519123,
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.53013328711192
+      }
+    ],
+    "cold_ratio": 0.978260862688131,
+    "hot_ratio": 1.0024609690145412
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "down_stages_1",
+      "down_config": {
+        "num_stages": 1
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.47893289724986,
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.519467035929363
+      },
+      {
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.519467035929363,
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.473600268363953
+      },
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.481066743532818,
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.52906636397044
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 1.0027842588637708
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "down_stages_2",
+      "down_config": {
+        "num_stages": 2
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.503467162450153,
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.50773286819458
+      },
+      {
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.47999982039134,
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.50986671447754
+      },
+      {
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.48853321870168,
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.474666198094685
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 0.9991589900433796
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "down_stages_3",
+      "down_config": {
+        "num_stages": 3
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.522666811943054,
+        "candidate_cold_us": 45.05600035190582,
+        "candidate_hot_us": 16.455466548601787
+      },
+      {
+        "candidate_cold_us": 47.07200080156326,
+        "candidate_hot_us": 16.47040049235026,
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.476800044377644
+      },
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.453333695729572,
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.476800044377644
+      }
+    ],
+    "cold_ratio": 0.978260862688131,
+    "hot_ratio": 0.9996116022522489
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "down_stages_5",
+      "down_config": {
+        "num_stages": 5
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 48.128001391887665,
+        "base_hot_us": 16.474666198094685,
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.50560001532237
+      },
+      {
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.48853321870168,
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.476800044377644
+      },
+      {
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.473600268363953,
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.498133540153503
+      }
+    ],
+    "cold_ratio": 0.978260862688131,
+    "hot_ratio": 1.001489247729087
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "group_2",
+      "config": {
+        "GROUP_SIZE_M": 2
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.48853321870168,
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.50879979133606
+      },
+      {
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.486400365829468,
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.466133793195088
+      },
+      {
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.51413341363271,
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.466133793195088
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 1.0012291313220871
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "group_4",
+      "config": {
+        "GROUP_SIZE_M": 4
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.50986671447754,
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.467199722925823
+      },
+      {
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.51093363761902,
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.457600394884746
+      },
+      {
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.47999982039134,
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.472533345222473
+      }
+    ],
+    "cold_ratio": 1.0222222294083532,
+    "hot_ratio": 0.9995469371814175
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "group_8",
+      "config": {
+        "GROUP_SIZE_M": 8
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.471466422080994,
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.466133793195088
+      },
+      {
+        "candidate_cold_us": 47.07200080156326,
+        "candidate_hot_us": 16.472533345222473,
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.472533345222473
+      },
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.48533344268799,
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.472533345222473
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 0.9996762505080448
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "group_16",
+      "config": {
+        "GROUP_SIZE_M": 16
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.475733121236164,
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.469333569208782
+      },
+      {
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.448000073432922,
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.48533344268799
+      },
+      {
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.47999982039134,
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.491732994715374
+      }
+    ],
+    "cold_ratio": 1.0222222294083532,
+    "hot_ratio": 0.9996115771006795
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "group_32",
+      "config": {
+        "GROUP_SIZE_M": 32
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.501333316167194,
+        "candidate_cold_us": 48.128001391887665,
+        "candidate_hot_us": 16.47040049235026
+      },
+      {
+        "candidate_cold_us": 48.128001391887665,
+        "candidate_hot_us": 16.474666198094685,
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.461867094039917
+      },
+      {
+        "base_cold_us": 48.128001391887665,
+        "base_hot_us": 16.472533345222473,
+        "candidate_cold_us": 48.09600114822388,
+        "candidate_hot_us": 16.503467162450153
+      }
+    ],
+    "cold_ratio": 1.021739137311869,
+    "hot_ratio": 1.0007775001451324
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "warps_2",
+      "config": {
+        "num_warps": 2
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.47999982039134,
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 18.517333269119263
+      },
+      {
+        "candidate_cold_us": 48.128001391887665,
+        "candidate_hot_us": 18.510933717091877,
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.50986671447754
+      },
+      {
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.47893289724986,
+        "candidate_cold_us": 49.15200173854828,
+        "candidate_hot_us": 18.51946711540222
+      }
+    ],
+    "cold_ratio": 1.021739137311869,
+    "hot_ratio": 1.1236246038186877
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "warps_8",
+      "config": {
+        "num_warps": 8
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.476800044377644,
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.53439998626709
+      },
+      {
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.544000307718914,
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.465066870053608
+      },
+      {
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.47893289724986,
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.53013328711192
+      }
+    ],
+    "cold_ratio": 1.0222222294083532,
+    "hot_ratio": 1.0034958208957023
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "up_n_32",
+      "up_config": {
+        "BLOCK_SIZE_N": 32
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.4874662955602,
+        "candidate_cold_us": 45.31199857592583,
+        "candidate_hot_us": 16.55573348204295
+      },
+      {
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.53546690940857,
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.50773286819458
+      },
+      {
+        "base_cold_us": 45.05600035190582,
+        "base_hot_us": 16.495999693870544,
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.51520033677419
+      }
+    ],
+    "cold_ratio": 0.978260862688131,
+    "hot_ratio": 1.0016800636062766
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "down_n_32",
+      "down_config": {
+        "BLOCK_SIZE_N": 32
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.516266266504925,
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.465066870053608
+      },
+      {
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.474666198094685,
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.475733121236164
+      },
+      {
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.477866967519123,
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.473600268363953
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 0.999741064837847
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "up_n_128",
+      "up_config": {
+        "BLOCK_SIZE_N": 128
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.498133540153503,
+        "candidate_cold_us": 48.128001391887665,
+        "candidate_hot_us": 20.565332969029743
+      },
+      {
+        "candidate_cold_us": 48.128001391887665,
+        "candidate_hot_us": 20.578134059906006,
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.468266646067303
+      },
+      {
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.503467162450153,
+        "candidate_cold_us": 47.58400097489357,
+        "candidate_hot_us": 20.54613431294759
+      }
+    ],
+    "cold_ratio": 1.021739137311869,
+    "hot_ratio": 1.2465248216701243
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "down_n_128",
+      "down_config": {
+        "BLOCK_SIZE_N": 128
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.492799917856853,
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.525866587956745
+      },
+      {
+        "candidate_cold_us": 49.15200173854828,
+        "candidate_hot_us": 16.51520033677419,
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.474666198094685
+      },
+      {
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.48426651954651,
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.51199956734975
+      }
+    ],
+    "cold_ratio": 1.0222222294083532,
+    "hot_ratio": 1.0020049154943116
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "tma_up",
+      "tma": "up"
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.472533345222473,
+        "candidate_cold_us": 46.04800045490265,
+        "candidate_hot_us": 16.526933511098225
+      },
+      {
+        "candidate_cold_us": 46.112000942230225,
+        "candidate_hot_us": 16.50879979133606,
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.497066617012024
+      },
+      {
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.48960014184316,
+        "candidate_cold_us": 46.01600021123886,
+        "candidate_hot_us": 16.522666811943054
+      }
+    ],
+    "cold_ratio": 0.9789402156720327,
+    "hot_ratio": 1.0020053045444073
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "tma_down",
+      "tma": "down"
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.498133540153503,
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.472533345222473
+      },
+      {
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.473600268363953,
+        "base_cold_us": 45.40799930691719,
+        "base_hot_us": 16.48319959640503
+      },
+      {
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.48319959640503,
+        "candidate_cold_us": 48.128001391887665,
+        "candidate_hot_us": 16.49066706498464
+      }
+    ],
+    "cold_ratio": 1.037350285504684,
+    "hot_ratio": 0.9994176295697366
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "tma_both",
+      "tma": "both"
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.482133666674297,
+        "candidate_cold_us": 46.04800045490265,
+        "candidate_hot_us": 16.494933764139812
+      },
+      {
+        "candidate_cold_us": 45.05600035190582,
+        "candidate_hot_us": 16.500266393025715,
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.48853321870168
+      },
+      {
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.466133793195088,
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.50879979133606
+      }
+    ],
+    "cold_ratio": 0.9775815097042292,
+    "hot_ratio": 1.000776604396274
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "l2_only",
+      "cache": ".cg",
+      "eviction": ""
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.51413341363271,
+        "candidate_cold_us": 47.07200080156326,
+        "candidate_hot_us": 16.499200463294983
+      },
+      {
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.493866840998333,
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.469333569208782
+      },
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.476800044377644,
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.471466422080994
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 0.9996762950158838
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "l1_l2",
+      "cache": ".ca",
+      "eviction": ""
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.486400365829468,
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.47040049235026
+      },
+      {
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.492799917856853,
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.473600268363953
+      },
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.474666198094685,
+        "candidate_cold_us": 46.39999940991402,
+        "candidate_hot_us": 16.468266646067303
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 0.9996115519458524
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "streaming",
+      "cache": "",
+      "eviction": "evict_first"
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.50986671447754,
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.482133666674297
+      },
+      {
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.497066617012024,
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.467199722925823
+      },
+      {
+        "base_cold_us": 45.72800174355507,
+        "base_hot_us": 16.51306649049123,
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.499200463294983
+      }
+    ],
+    "cold_ratio": 0.978260862688131,
+    "hot_ratio": 0.9991602996812111
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "retain",
+      "cache": "",
+      "eviction": "evict_last"
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.51413341363271,
+        "candidate_cold_us": 48.128001391887665,
+        "candidate_hot_us": 16.50773286819458
+      },
+      {
+        "candidate_cold_us": 48.128001391887665,
+        "candidate_hot_us": 16.48426651954651,
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.460800170898438
+      },
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.501333316167194,
+        "candidate_cold_us": 47.10400104522705,
+        "candidate_hot_us": 16.525866587956745
+      }
+    ],
+    "cold_ratio": 1.021739137311869,
+    "hot_ratio": 1.0014255897893445
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "up5_down2",
+      "up_config": {
+        "num_stages": 5
+      },
+      "down_config": {
+        "num_stages": 2
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.518400112787884,
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.51520033677419
+      },
+      {
+        "candidate_cold_us": 45.05600035190582,
+        "candidate_hot_us": 16.528000434239704,
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.51520033677419
+      },
+      {
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.473600268363953,
+        "candidate_cold_us": 45.05600035190582,
+        "candidate_hot_us": 16.53226713339488
+      }
+    ],
+    "cold_ratio": 0.9777777705916469,
+    "hot_ratio": 1.000775049481962
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "up5_down3",
+      "up_config": {
+        "num_stages": 5
+      },
+      "down_config": {
+        "num_stages": 3
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.474666198094685,
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.472533345222473
+      },
+      {
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.506666938463848,
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.473600268363953
+      },
+      {
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.46399994691213,
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.48319959640503
+      }
+    ],
+    "cold_ratio": 0.978260862688131,
+    "hot_ratio": 1.001166159472474
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "up6_down2",
+      "up_config": {
+        "num_stages": 6
+      },
+      "down_config": {
+        "num_stages": 2
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.500266393025715,
+        "candidate_cold_us": 45.05600035190582,
+        "candidate_hot_us": 16.566399733225506
+      },
+      {
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.58453345298767,
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.540799538294475
+      },
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.498133540153503,
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.517333189646404
+      }
+    ],
+    "cold_ratio": 0.978260862688131,
+    "hot_ratio": 1.0026440024614254
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "up6_down3",
+      "up_config": {
+        "num_stages": 6
+      },
+      "down_config": {
+        "num_stages": 3
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.572800278663635,
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.544000307718914
+      },
+      {
+        "candidate_cold_us": 45.05600035190582,
+        "candidate_hot_us": 16.600533326466877,
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.616533199946087
+      },
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.567466656366985,
+        "candidate_cold_us": 46.08000069856644,
+        "candidate_hot_us": 16.641066471735638
+      }
+    ],
+    "cold_ratio": 0.978260862688131,
+    "hot_ratio": 0.9990371112140731
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "transpose_w1",
+      "layout": "w1"
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.51093363761902,
+        "candidate_cold_us": 52.191998809576035,
+        "candidate_hot_us": 20.57279944419861
+      },
+      {
+        "candidate_cold_us": 52.22399905323982,
+        "candidate_hot_us": 20.550400018692017,
+        "base_cold_us": 47.07200080156326,
+        "base_hot_us": 16.520532965660095
+      },
+      {
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.47893289724986,
+        "candidate_cold_us": 52.22399905323982,
+        "candidate_hot_us": 20.604799191157024
+      }
+    ],
+    "cold_ratio": 1.1094493151756035,
+    "hot_ratio": 1.2460106675812026
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "transpose_w2",
+      "layout": "w2"
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.469333569208782,
+        "candidate_cold_us": 49.15200173854828,
+        "candidate_hot_us": 18.463999032974243
+      },
+      {
+        "candidate_cold_us": 49.15200173854828,
+        "candidate_hot_us": 18.293333053588867,
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.466133793195088
+      },
+      {
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.47999982039134,
+        "candidate_cold_us": 49.15200173854828,
+        "candidate_hot_us": 18.502400318781536
+      }
+    ],
+    "cold_ratio": 1.0666666882250593,
+    "hot_ratio": 1.1211139148638476
+  },
+  {
+    "m": 1,
+    "choice": {
+      "name": "transpose_both",
+      "layout": "both"
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 48.09600114822388,
+        "base_hot_us": 16.474666198094685,
+        "candidate_cold_us": 53.247999399900436,
+        "candidate_hot_us": 20.626133680343628
+      },
+      {
+        "candidate_cold_us": 53.247999399900436,
+        "candidate_hot_us": 20.619734128316242,
+        "base_cold_us": 47.10400104522705,
+        "base_hot_us": 16.459733247756958
+      },
+      {
+        "base_cold_us": 46.08000069856644,
+        "base_hot_us": 16.492799917856853,
+        "candidate_cold_us": 54.27199974656105,
+        "candidate_hot_us": 20.634667078653973
+      }
+    ],
+    "cold_ratio": 1.1304347447847203,
+    "hot_ratio": 1.2519909922502142
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "baseline"
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.33974075317383,
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 231.20746612548828
+      },
+      {
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 231.15199406941733,
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.35040601094565
+      },
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.28533363342285,
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 231.15520477294922
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 0.9994282234982416
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "up_stages_3",
+      "up_config": {
+        "num_stages": 3
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.28746350606283,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 231.27573331197104
+      },
+      {
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 231.33333524068198,
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.26293818155924
+      },
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.2938690185547,
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 231.2917391459147
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 0.9999907914868258
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "up_stages_5",
+      "up_config": {
+        "num_stages": 5
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.28533363342285,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 230.93013763427734
+      },
+      {
+        "candidate_cold_us": 293.8559949398041,
+        "candidate_hot_us": 230.84586461385092,
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.32586479187012
+      },
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.25653266906738,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 230.98665873209634
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 0.9984642519542183
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "up_stages_6",
+      "up_config": {
+        "num_stages": 6
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.2938690185547,
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 231.55306180318198
+      },
+      {
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 231.52853647867838,
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.2544027964274
+      },
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.3279946645101,
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 231.52106602986655
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 1.0011206210771046
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "up_stages_7",
+      "up_config": {
+        "num_stages": 7
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 292.83198714256287,
+        "base_hot_us": 231.32479985555014,
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 231.91146850585938
+      },
+      {
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 231.98399543762207,
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.3279946645101
+      },
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.30027453104654,
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 231.93279902140299
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 1.00273464651799
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "up_stages_8",
+      "up_config": {
+        "num_stages": 8
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.32266998291016,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 231.58079783121744
+      },
+      {
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 231.64052963256836,
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.32373491923013
+      },
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.21280670166016,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 231.550931930542
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 1.0013694864188876
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "down_stages_1",
+      "down_config": {
+        "num_stages": 1
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.3279946645101,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 229.77706591288248
+      },
+      {
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 229.77387110392252,
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.278928120931
+      },
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.19680086771646,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 229.76853052775064
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 0.9934924593898952
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "down_stages_2",
+      "down_config": {
+        "num_stages": 2
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.33440017700195,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 229.36213811238608
+      },
+      {
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 229.29280598958334,
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.22666676839194
+      },
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.32905960083008,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 229.30986086527506
+      }
+    ],
+    "cold_ratio": 0.9965156529424023,
+    "hot_ratio": 0.9914744107962031
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "down_stages_3",
+      "down_config": {
+        "num_stages": 3
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.33227030436197,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 229.99040285746256
+      },
+      {
+        "candidate_cold_us": 291.83998703956604,
+        "candidate_hot_us": 229.98506228129068,
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.31306966145834
+      },
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.38133684794107,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 230.02559343973795
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 0.9941993936032619
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "down_stages_5",
+      "down_config": {
+        "num_stages": 5
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.3536008199056,
+        "candidate_cold_us": 296.9599962234497,
+        "candidate_hot_us": 234.9781354268392
+      },
+      {
+        "candidate_cold_us": 297.95199632644653,
+        "candidate_hot_us": 234.97279485066733,
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.28639856974283
+      },
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.27147356669107,
+        "candidate_cold_us": 296.9599962234497,
+        "candidate_hot_us": 234.83306566874185
+      }
+    ],
+    "cold_ratio": 1.0139860189673533,
+    "hot_ratio": 1.0156666444528566
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "group_2",
+      "config": {
+        "GROUP_SIZE_M": 2
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.32905960083008,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 231.01226488749185
+      },
+      {
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 230.9706687927246,
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.28639856974283
+      },
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.13600413004556,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 230.98880449930826
+      }
+    ],
+    "cold_ratio": 0.9965156529424023,
+    "hot_ratio": 0.9986348969114887
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "group_4",
+      "config": {
+        "GROUP_SIZE_M": 4
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.2021255493164,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 229.66826756795248
+      },
+      {
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 229.638401667277,
+        "base_cold_us": 293.8559949398041,
+        "base_hot_us": 231.2064011891683
+      },
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.3375949859619,
+        "candidate_cold_us": 292.83198714256287,
+        "candidate_hot_us": 229.63412602742514
+      }
+    ],
+    "cold_ratio": 0.9965156529424023,
+    "hot_ratio": 0.9932181829143719
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "group_8",
+      "config": {
+        "GROUP_SIZE_M": 8
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.36960665384927,
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 230.52159945170084
+      },
+      {
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 230.45120239257812,
+        "base_cold_us": 291.83998703956604,
+        "base_hot_us": 231.1349391937256
+      },
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.33333524068198,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 230.36160469055176
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 0.9963348375164196
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "group_16",
+      "config": {
+        "GROUP_SIZE_M": 16
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.33974075317383,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 229.7994613647461
+      },
+      {
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 229.76746559143066,
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.33014043172201
+      },
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.21600151062012,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 229.77813084920248
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 0.9933419161644557
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "group_32",
+      "config": {
+        "GROUP_SIZE_M": 32
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.29812876383463,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 231.40586217244467
+      },
+      {
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 231.4634641011556,
+        "base_cold_us": 291.80800914764404,
+        "base_hot_us": 231.33014043172201
+      },
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.42186800638834,
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 231.45386377970377
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 1.0004657772597894
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "warps_2",
+      "config": {
+        "num_warps": 2
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.3759962717692,
+        "candidate_cold_us": 293.8559949398041,
+        "candidate_hot_us": 231.5605322519938
+      },
+      {
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 231.59252802530924,
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.3279946645101
+      },
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.3269297281901,
+        "candidate_cold_us": 294.9120104312897,
+        "candidate_hot_us": 231.54667218526205
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 1.00094992164263
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "warps_8",
+      "config": {
+        "num_warps": 8
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.26932779947916,
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 232.35519727071127
+      },
+      {
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 232.4864069620768,
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.28320376078287
+      },
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.2821388244629,
+        "candidate_cold_us": 294.9120104312897,
+        "candidate_hot_us": 232.37013816833496
+      }
+    ],
+    "cold_ratio": 1.0034843470575976,
+    "hot_ratio": 1.004704208242807
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "up_n_32",
+      "up_config": {
+        "BLOCK_SIZE_N": 32
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.35892550150552,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 230.26347160339355
+      },
+      {
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 230.30400276184082,
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.30559921264648
+      },
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.60640398661295,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 230.66560427347818
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 0.9956698132072244
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "down_n_32",
+      "down_config": {
+        "BLOCK_SIZE_N": 32
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.28426869710287,
+        "candidate_cold_us": 300.03198981285095,
+        "candidate_hot_us": 237.13706334431967
+      },
+      {
+        "candidate_cold_us": 299.00801181793213,
+        "candidate_hot_us": 237.36747105916342,
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.28639856974283
+      },
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.22666676839194,
+        "candidate_cold_us": 299.00801181793213,
+        "candidate_hot_us": 237.16160456339517
+      }
+    ],
+    "cold_ratio": 1.0209790793318534,
+    "hot_ratio": 1.0256671857011543
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "up_n_128",
+      "up_config": {
+        "BLOCK_SIZE_N": 128
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.2810738881429,
+        "candidate_cold_us": 294.9120104312897,
+        "candidate_hot_us": 232.2410742441813
+      },
+      {
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 232.3040008544922,
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.14239374796549
+      },
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.22240702311197,
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 232.17706680297852
+      }
+    ],
+    "cold_ratio": 1.0034843470575976,
+    "hot_ratio": 1.0041507951338149
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "down_n_128",
+      "down_config": {
+        "BLOCK_SIZE_N": 128
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.26932779947916,
+        "candidate_cold_us": 300.03198981285095,
+        "candidate_hot_us": 237.062406539917
+      },
+      {
+        "candidate_cold_us": 300.03198981285095,
+        "candidate_hot_us": 237.10293769836426,
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.2810738881429
+      },
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.31732940673828,
+        "candidate_cold_us": 300.03198981285095,
+        "candidate_hot_us": 236.92693710327148
+      }
+    ],
+    "cold_ratio": 1.0209058795314385,
+    "hot_ratio": 1.0250490577179379
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "tma_up",
+      "tma": "up"
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.28320376078287,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 229.7610600789388
+      },
+      {
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 229.7760009765625,
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.25333786010742
+      },
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.21600151062012,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 229.80480194091797
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 0.9936116083892436
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "tma_down",
+      "tma": "down"
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.34400049845377,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 230.17172813415527
+      },
+      {
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 230.2229404449463,
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.2895933787028
+      },
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.26400311787924,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 230.2346706390381
+      }
+    ],
+    "cold_ratio": 0.9965156529424023,
+    "hot_ratio": 0.9953882363742582
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "tma_both",
+      "tma": "both"
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.3034693400065,
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 229.74079449971518
+      },
+      {
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 229.7365347544352,
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.3525358835856
+      },
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.2554677327474,
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 229.6565373738607
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 0.993085870035581
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "l2_only",
+      "cache": ".cg",
+      "eviction": ""
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.3536008199056,
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 231.21066093444824
+      },
+      {
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 231.13279342651367,
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.25972747802734
+      },
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.2938690185547,
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 231.16159439086914
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 0.9994281100997323
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "l1_l2",
+      "cache": ".ca",
+      "eviction": ""
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.27679824829102,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 229.78026072184244
+      },
+      {
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 229.87945874532065,
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.17012977600098
+      },
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.33440017700195,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 229.69813346862793
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 0.9935292362321535
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "streaming",
+      "cache": "",
+      "eviction": "evict_first"
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.17012977600098,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 231.14773432413736
+      },
+      {
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 231.34506543477377,
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.34400049845377
+      },
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.22240702311197,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 231.26187324523926
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 1.00000460325886
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "retain",
+      "cache": "",
+      "eviction": "evict_last"
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.26293818155924,
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 229.90612983703613
+      },
+      {
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 229.76746559143066,
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.25866254170737
+      },
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.2053362528483,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 229.77066040039062
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 0.9937947978376732
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "up5_down2",
+      "up_config": {
+        "num_stages": 5
+      },
+      "down_config": {
+        "num_stages": 2
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.29919370015463,
+        "candidate_cold_us": 291.83998703956604,
+        "candidate_hot_us": 229.52960332234701
+      },
+      {
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 229.57226435343424,
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.36320114135742
+      },
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.2938690185547,
+        "candidate_cold_us": 291.83998703956604,
+        "candidate_hot_us": 229.53386306762695
+      }
+    ],
+    "cold_ratio": 0.9930313058848046,
+    "hot_ratio": 0.992349344805319
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "up5_down3",
+      "up_config": {
+        "num_stages": 5
+      },
+      "down_config": {
+        "num_stages": 3
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.15199406941733,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 229.77387110392252
+      },
+      {
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 229.83573277791342,
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.2661329905192
+      },
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.19786580403647,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 229.77493604024252
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 0.9938454026863724
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "up6_down2",
+      "up_config": {
+        "num_stages": 6
+      },
+      "down_config": {
+        "num_stages": 2
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.2064011891683,
+        "candidate_cold_us": 292.86399483680725,
+        "candidate_hot_us": 229.97760772705078
+      },
+      {
+        "candidate_cold_us": 291.83998703956604,
+        "candidate_hot_us": 230.21119435628256,
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.26400311787924
+      },
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.2661329905192,
+        "candidate_cold_us": 291.83998703956604,
+        "candidate_hot_us": 230.20480473836264
+      }
+    ],
+    "cold_ratio": 0.99650346981775,
+    "hot_ratio": 0.9954107925858731
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "up6_down3",
+      "up_config": {
+        "num_stages": 6
+      },
+      "down_config": {
+        "num_stages": 3
+      }
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.27466837565103,
+        "candidate_cold_us": 291.83998703956604,
+        "candidate_hot_us": 230.0362745920817
+      },
+      {
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 229.97546195983887,
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.167999903361
+      },
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.26079241434732,
+        "candidate_cold_us": 291.83998703956604,
+        "candidate_hot_us": 229.98186747233072
+      }
+    ],
+    "cold_ratio": 0.99650346981775,
+    "hot_ratio": 0.9946453548403413
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "transpose_w1",
+      "layout": "w1"
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.2885284423828,
+        "candidate_cold_us": 301.05599761009216,
+        "candidate_hot_us": 234.89386240641275
+      },
+      {
+        "candidate_cold_us": 302.0800054073334,
+        "candidate_hot_us": 234.880002339681,
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.34613037109375
+      },
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.2287966410319,
+        "candidate_cold_us": 306.17600679397583,
+        "candidate_hot_us": 234.94399388631186
+      }
+    ],
+    "cold_ratio": 1.027874573646634,
+    "hot_ratio": 1.0155880362433456
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "transpose_w2",
+      "layout": "w2"
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.27039273579916,
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 231.3920021057129
+      },
+      {
+        "candidate_cold_us": 294.9120104312897,
+        "candidate_hot_us": 231.37280146280924,
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.33440017700195
+      },
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.28533363342285,
+        "candidate_cold_us": 293.88800263404846,
+        "candidate_hot_us": 231.36639595031738
+      }
+    ],
+    "cold_ratio": 1.0,
+    "hot_ratio": 1.0003504861965136
+  },
+  {
+    "m": 32,
+    "choice": {
+      "name": "transpose_both",
+      "layout": "both"
+    },
+    "equal": true,
+    "max_abs": 0.0,
+    "different": 0,
+    "rounds": [
+      {
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.29919370015463,
+        "candidate_cold_us": 302.0800054073334,
+        "candidate_hot_us": 235.77386538187662
+      },
+      {
+        "candidate_cold_us": 305.1519989967346,
+        "candidate_hot_us": 235.699192682902,
+        "base_cold_us": 293.88800263404846,
+        "base_hot_us": 231.31839434305826
+      },
+      {
+        "base_cold_us": 292.86399483680725,
+        "base_hot_us": 231.20320638020834,
+        "candidate_cold_us": 305.1519989967346,
+        "candidate_hot_us": 235.76960563659668
+      }
+    ],
+    "cold_ratio": 1.038327513412353,
+    "hot_ratio": 1.0193458161705602
+  }
+]
