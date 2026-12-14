@@ -1,0 +1,33 @@
+START ControlOne
+Loading drama3-moe-next-controlone 0
+Loading drama3-moe-next-controlone 60
+ControlOne exact inputs complete
+Reference ControlOne c1 21 / 21 layout True
+Reference ControlOne c32 32 / 32 layout True
+ControlOne 0 87.98948199955703 0.1900550918465165 39.934812739557195
+ControlOne 1 79.95933099982722 0.18081048138448244 47.190892518776295
+ControlOne 2 79.52630700037844 0.18100406178002743 48.490319808140775
+ControlOne 3 86.00835449942679 0.18798480207335969 47.57843585099631
+START DirectOne
+Loading drama3-moe-next-directone 0
+Loading drama3-moe-next-directone 60
+Loading drama3-moe-next-directone 120
+DirectOne exact inputs complete
+Reference DirectOne c1 21 / 21 layout True
+Reference DirectOne c32 32 / 32 layout True
+DirectOne 0 83.46456700019189 0.1847074897192997 41.74655109635993
+DirectOne 1 84.11286399950768 0.18607438092574452 44.22036103913745
+DirectOne 2 81.45161699985692 0.18508101156204393 48.336270323439
+DirectOne 3 80.03465599995252 0.17771083720479436 49.171070634861806
+START ControlTwo
+Loading drama3-moe-next-controltwo 0
+Loading drama3-moe-next-controltwo 60
+Loading drama3-moe-next-controltwo 120
+ControlTwo exact inputs complete
+Reference ControlTwo c1 21 / 21 layout True
+Reference ControlTwo c32 32 / 32 layout True
+ControlTwo 0 88.04087699991214 0.1896258826536708 41.25892928337426
+ControlTwo 1 86.63619549997748 0.18894414666074105 43.180279040832424
+ControlTwo 2 80.7517665002706 0.18486026572898864 48.33395240697008
+ControlTwo 3 79.32998599972052 0.18295995783603416 48.31895628345576
+DIRECT COMPLETE

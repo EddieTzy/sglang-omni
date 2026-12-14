@@ -1,0 +1,66 @@
+--- a/python/sglang/kernels/ops/moe/fused_moe_triton_kernels.py
++++ b/python/sglang/kernels/ops/moe/fused_moe_triton_kernels.py
+@@ -375,6 +375,7 @@
+     A_OUTPUT_SLICES: tl.constexpr = 1,
+     A_OUTPUT_SLICE_WIDTH: tl.constexpr = 0,
+     A_OUTPUT_SLICE_K: tl.constexpr = 0,
++    DIRECT_ROUTE: tl.constexpr = False,
+ ):
+     """
+     Implements the fused computation for a Mixture of Experts (MOE) using
+@@ -434,13 +435,19 @@
+     # and accumulate
+     # `a_ptrs` is a block of [BLOCK_SIZE_M, BLOCK_SIZE_K] pointers
+     # `b_ptrs` is a block of [BLOCK_SIZE_K, BLOCK_SIZE_N] pointers
+-    num_tokens_post_padded = tl.load(num_tokens_post_padded_ptr)
+-    if pid_m * BLOCK_SIZE_M >= num_tokens_post_padded:
+-        return
+-    offs_token_id = pid_m * BLOCK_SIZE_M + tl.arange(0, BLOCK_SIZE_M).to(tl.int64)
+-    offs_token = tl.load(sorted_token_ids_ptr + offs_token_id)
+-    offs_token = offs_token.to(tl.int64)
+-    token_mask = offs_token < num_valid_tokens
++    if DIRECT_ROUTE:
++        lanes = tl.arange(0, BLOCK_SIZE_M)
++        offs_token_id = pid_m * BLOCK_SIZE_M + lanes
++        offs_token = tl.where(lanes == 0, pid_m, num_valid_tokens).to(tl.int64)
++        token_mask = lanes == 0
++    else:
++        num_tokens_post_padded = tl.load(num_tokens_post_padded_ptr)
++        if pid_m * BLOCK_SIZE_M >= num_tokens_post_padded:
++            return
++        offs_token_id = pid_m * BLOCK_SIZE_M + tl.arange(0, BLOCK_SIZE_M).to(tl.int64)
++        offs_token = tl.load(sorted_token_ids_ptr + offs_token_id)
++        offs_token = offs_token.to(tl.int64)
++        token_mask = offs_token < num_valid_tokens
+ 
+     off_experts_i32 = tl.load(expert_ids_ptr + pid_m)
+     off_experts = off_experts_i32.to(tl.int64)
+@@ -942,8 +949,10 @@
+         assert A_scale is None
+         assert B_scale is None
+ 
++    direct_route = sorted_token_ids.numel() == 0 and topk_ids.shape == (1, 8) and use_fp8_w8a8
++    route_capacity = 8 * config["BLOCK_SIZE_M"] if direct_route else sorted_token_ids.shape[0]
+     grid = lambda META: (
+-        triton.cdiv(sorted_token_ids.shape[0], META["BLOCK_SIZE_M"])
++        triton.cdiv(route_capacity, META["BLOCK_SIZE_M"])
+         * (
+             triton.cdiv(B.shape[1], META["BLOCK_SIZE_N"])
+             if a_output_slices == 1
+@@ -1082,7 +1091,7 @@
+             add_output_mask,
+             B.shape[1],
+             B.shape[2] - padded_size,
+-            sorted_token_ids.shape[0],
++            route_capacity,
+             topk_ids.numel(),
+             A.stride(0),
+             A.stride(1),
+@@ -1118,6 +1127,7 @@
+             FUSE_SUM_ALL_REDUCE=fuse_sum_all_reduce,
+             ROUTER_TOPK=router_topk,
+             FUSE_SWIGLU=fuse_swiglu,
++            DIRECT_ROUTE=direct_route,
+             **pdl_kwargs,
+             **config,
+         )
