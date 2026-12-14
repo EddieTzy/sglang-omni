@@ -21,10 +21,16 @@
 
 每个版本先跑串行 21 条和固定行序并发 32 条，逐帧比较 codes 与完整 PCM。全部一致后，运行四轮自然调度性能测试，每轮 C1 12 条、C32 96 条，单独记录首轮预热数据。冻结基线还会与上一轮已验证版本核对全部 codes、PCM 哈希和调度顺序。
 
-当前 GPU 主机的 SSH 22 端口连续连接超时，完整服务复测尚未启动。待连接恢复后继续执行，服务收益待验证。
+GPU SSH 已恢复，完整服务 A/B/A 复测已启动。首先核对冻结基线是否复现上一轮的 codes、PCM 和调度顺序，再测试三个候选，最后重启基线。服务性能结果待验证。
 
 - [冻结基线与上一轮指标](baseline.json)
 - [冻结源码](baseline-fused_moe.py)
 - [70 项原始算子测量](micro.json)
 - [算子筛选脚本](micro_next.py)
 - [完整服务验证与计时脚本](service_next.py)
+
+## 后续方向
+
+- 减少中间结果落显存，继续验证激活、量化、输入整理与归并的相邻操作融合。保持各阶段舍入和输出顺序，先检查逐元素结果，再检查 codes 与 PCM。
+- 记录每层活跃专家数和各专家 token 数，以实际路由分布检查线程块数量、填充计算和流水配置。
+- 尝试 SM120 原生 grouped GEMM、持久化 tile 调度和 warp-specialized 搬运计算重叠。参考 [NVIDIA CUTLASS SM120 FP8 groupwise 示例](https://github.com/NVIDIA/cutlass/blob/main/examples/87_blackwell_geforce_gemm_blockwise/87c_blackwell_geforce_fp8_bf16_grouped_gemm_groupwise.cu) 与 [Triton persistent matmul 示例](https://github.com/triton-lang/triton/blob/main/python/tutorials/09-persistent-matmul.py)。这些方向的服务收益和数值一致性待验证。
