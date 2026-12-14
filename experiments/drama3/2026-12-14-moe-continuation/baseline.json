@@ -1,0 +1,17 @@
+{
+  "source_sha256": "6efcfb8ed73b3bcafaad2b67fd95d46774d82ee35dc5eec437a59c7b79f90c42",
+  "config": {
+    "BLOCK_SIZE_M": 16,
+    "BLOCK_SIZE_N": 64,
+    "BLOCK_SIZE_K": 128,
+    "GROUP_SIZE_M": 1,
+    "num_warps": 4,
+    "num_stages": 4
+  },
+  "previous_metrics": {
+    "first_ms": 81.03329650020896,
+    "mean_rtf": 0.18206133292462537,
+    "throughput": 48.34778578041385,
+    "c32_mean_rtf": 0.6385434313752665
+  }
+}
