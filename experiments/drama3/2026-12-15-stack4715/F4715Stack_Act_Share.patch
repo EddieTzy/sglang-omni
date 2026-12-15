@@ -1,0 +1,37 @@
+--- a/python/sglang/srt/layers/moe/moe_runner/triton_utils/fused_moe.py
++++ b/python/sglang/srt/layers/moe/moe_runner/triton_utils/fused_moe.py
+@@ -756,10 +756,20 @@
+         and 128 < N // 2 < 256
+         and (N // 2) % 16 == 0
+     )
++    use_dense_fp8 = (
++        _is_cuda and not filter_expert and not down_moe_use_tma
++        and not fuse_swiglu_interleaved and not is_batch_invariant_mode_enabled()
++        and activation == "silu" and is_gated and hidden_states.dtype == torch.bfloat16
++        and N == 1024 and hidden_states.shape[-1] == 2048 and E == 256 and topk == 8
++        and use_fp8_w8a8 and block_shape is not None and tuple(block_shape) == (128, 128)
++        and (w2_block_shape is None or tuple(w2_block_shape) == (128, 128))
++        and a2_scale is None and gemm1_limit is None and gemm1_alpha is None
++        and swiglu_limit is None and hooks is None and not no_combine
++    )
+     if not fuse_swiglu_interleaved:
+         intermediate_cache2 = (
+             None
+-            if use_native_fused_fp8_tail
++            if use_native_fused_fp8_tail or use_dense_fp8
+             else torch.empty(
+                 (total_tokens, N // 2),
+                 device=hidden_states.device,
+@@ -807,6 +817,12 @@
+                     gemm1_alpha,
+                     gemm1_limit,
+                 )
++        elif use_dense_fp8:
++            logger.warning_once("PR4715 fused activation and group quant active")
++            intermediate_cache2, a2_scale = per_token_group_quant(
++                intermediate_cache1.view(-1, N), group_size=128,
++                fuse_silu_and_mul=True, silu_and_mul_mode="dense",
++            )
+         elif use_native_fused_fp8_tail:
+             intermediate_cache2, a2_scale = silu_and_mul_block_quant_two_group(
+                 intermediate_cache1.view(-1, N),
