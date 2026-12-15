@@ -1,0 +1,13 @@
+--- a/opt/sglang-omni/sglang_omni/models/fishaudio_drama3/model_runner.py
++++ b/opt/sglang-omni/sglang_omni/models/fishaudio_drama3/model_runner.py
+@@ -329,7 +329,9 @@
+         frames: torch.Tensor,
+     ) -> None:
+         result.next_token_ids = frames[:, 0]
+-        for request, frame_row in zip(requests, frames.tolist(), strict=True):
++        host_frames = frames.cpu()
++        self.stage_token_ids(result, host_frames[:, 0])
++        for request, frame_row in zip(requests, host_frames.tolist(), strict=True):
+             request_data_of(request).frame_rows.append(frame_row)
+ 
+     def post_prefill(

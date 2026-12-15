@@ -1,0 +1,26 @@
+--- a/opt/sglang-omni/sglang_omni/models/fishaudio_drama3/model_inputs.py
++++ b/opt/sglang-omni/sglang_omni/models/fishaudio_drama3/model_inputs.py
+@@ -6,6 +6,7 @@
+ import dataclasses
+ 
+ import torch
++from sglang_omni.models.fishaudio_drama3 import frame_kernels
+ 
+ from sglang_omni.models.fishaudio_drama3.sampling import (
+     EMPTY_RAS_SLOT,
+@@ -93,6 +94,15 @@
+         return cls(**cls.greedy_rows(request_slot_count + 1, frame_width, device))
+ 
+     def gather(self, request_slots: torch.Tensor, buffers: Drama3DecodeBuffers) -> None:
++        if frame_kernels.HAS_TRITON and request_slots.is_cuda and request_slots.is_contiguous():
++            frame_kernels.gather_decode_rows(
++                row_indices=request_slots, state_frames=self.frames, state_ras_windows=self.ras_windows,
++                state_temperature=self.temperature, state_top_k=self.top_k, state_top_p=self.top_p,
++                state_epsilon_cutoff=self.epsilon_cutoff, frames=buffers.frames, ras_windows=buffers.ras_windows,
++                temperature=buffers.temperature, top_k=buffers.top_k, top_p=buffers.top_p,
++                epsilon_cutoff=buffers.epsilon_cutoff,
++            )
++            return
+         row_count = request_slots.shape[0]
+         for pooled, staged in (
+             (self.frames, buffers.frames),
