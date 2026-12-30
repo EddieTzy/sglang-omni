@@ -2223,3 +2223,46 @@ def test_request_to_clear_a_checkbox_and_then_reselect_it() -> None:
                 await records.aclose()
 
     asyncio.run(run())
+
+
+def test_detached_click_rechecks_only_a_new_control_with_the_same_role_and_name() -> (
+    None
+):
+    async def run() -> None:
+        async with browser_page(
+            """<button aria-pressed="false" onclick="this.remove()">6</button>
+            <button aria-pressed="false">6</button>
+            <div id="other"></div>"""
+        ) as page:
+            records = BrowserObservations()
+            scope = runner_for(page).observation_scope()
+            line = "click 15 15 6"
+            try:
+                await records.begin(scope, (15, 15))
+                await page.mouse.click(15, 15)
+                await records.finish(scope, 1, 0, 0, line)
+                history = [line]
+                gone = await records.feedback(scope, history)
+                assert "control no longer present" in gone[0]
+                assert "Recheck" not in gone[0]
+                await page.locator("#other").evaluate(
+                    """e => e.innerHTML = '<button aria-pressed="true">16</button>'
+                       + '<input type="checkbox" aria-label="6">'
+                       + '<button hidden aria-pressed="true">6</button>'"""
+                )
+                assert await records.feedback(scope, history) == gone
+                await page.locator("#other").evaluate(
+                    """e => e.innerHTML = '<span id="name"> 6 </span>'
+                       + '<div role="button" aria-labelledby="name" aria-pressed="true">new</div>'"""
+                )
+                replaced = await records.feedback(scope, history)
+                assert "now unknown. Result unconfirmed. Recheck" in replaced[0]
+                assert "now on" not in replaced[0]
+                assert "new" not in replaced[0]
+                await page.locator("#other").evaluate("e => e.replaceChildren()")
+                assert await records.feedback(scope, history) == gone
+                assert history == [line]
+            finally:
+                await records.aclose()
+
+    asyncio.run(run())

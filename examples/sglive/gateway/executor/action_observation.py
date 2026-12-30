@@ -18,7 +18,7 @@ class ActionObservation:
     field: Literal["checked", "pressed"] | None
     before: State
     after: State
-    current: State
+    current: State | Literal["gone"]
 
     def annotate(self, line: str, *, latest: bool = True) -> str:
         """Annotate a copy of the matching history line, never the loop detector's input."""
@@ -32,7 +32,9 @@ class ActionObservation:
                 and self.after in ("on", "off")
                 and self.before != self.after
             )
-            if latest and changed and self.current == self.before:
+            if self.current == "gone":
+                detail += "; control no longer present"
+            elif latest and changed and self.current == self.before:
                 detail += f"; {self.field} now {self.current}. The change did not persist. Recheck the requested state before finishing."
             elif latest and self.received and self.current == "unknown":
                 detail += f"; {self.field} now unknown. Result unconfirmed. Recheck the screen before finishing."

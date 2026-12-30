@@ -37,6 +37,34 @@ WATCH = r"""([x, y]) => {
   const native = node.matches('input[type=checkbox],input[type=radio]');
   const field = native || node.matches('[role=checkbox],[role=radio],[role=switch]') ? 'checked'
               : node.hasAttribute('aria-pressed') ? 'pressed' : null;
+  const root = node.getRootNode();
+  const controls = 'button,input[type=checkbox],input[type=radio],[role=button],[role=checkbox],[role=radio],[role=switch],[aria-pressed]';
+  function role(e) {
+    return e.getAttribute('role') || (e.matches('input') ? e.type : 'button');
+  }
+  function name(e) {
+    const labelled = (e.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean)
+      .map(id => root.getElementById?.(id)?.textContent).join(' ').trim();
+    const explicit = labelled || e.getAttribute('aria-label');
+    const label = explicit || Array.from(e.labels || [], item => item.textContent).join(' ').trim();
+    return (label || e.textContent.trim() || e.title || '')
+      .replace(/\s+/g, ' ').trim();
+  }
+  const originalRole = field && role(node);
+  const originalName = field && name(node);
+  // Note (Ziyue Tao): a namesake already on the page is not evidence of a replacement.
+  const existing = originalName && new WeakSet(root.querySelectorAll(controls));
+  function current() {
+    if (!field || node.isConnected) return read();
+    if (existing) {
+      for (const candidate of root.querySelectorAll(controls)) {
+        if (!existing.has(candidate) && candidate.isConnected && role(candidate) === originalRole &&
+            name(candidate) === originalName && !candidate.closest('[aria-hidden=true],[inert]') &&
+            candidate.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})) return 'unknown';
+      }
+    }
+    return 'gone';
+  }
   function read() {
     if (!field || url !== location.href || !node.isConnected || node.parentElement !== parent ||
         key() !== identity || target() !== node || node.matches(':disabled') || node.indeterminate ||
@@ -62,7 +90,7 @@ WATCH = r"""([x, y]) => {
   }, options);
   const timer = setTimeout(close, 2000);
   function close() { clearTimeout(timer); abort.abort(); }
-  return {node, read, close, url, finish() {
+  return {node, current, close, url, finish() {
     close();
     if (ambiguous || !down || url !== location.href) return null;
     return {received,field,before,after:read()};
@@ -151,7 +179,7 @@ class BrowserObservations:
             async with asyncio.timeout(READ_LIMIT_S):
                 readings = await scope[0].evaluate(
                     """items => items.every(o => o.url === location.href) ? items.map((o, i) => [
-                        o.read(), !items.slice(i + 1).some(next => next.node === o.node)
+                        o.current(), !items.slice(i + 1).some(next => next.node === o.node)
                     ]) : null""",
                     [entry[0] for entry in self.targets.values()],
                 )
@@ -166,7 +194,7 @@ class BrowserObservations:
             or any(
                 not isinstance(item, list)
                 or len(item) != 2
-                or item[0] not in ("on", "off", "busy", "unknown")
+                or item[0] not in ("on", "off", "busy", "unknown", "gone")
                 or not isinstance(item[1], bool)
                 for item in readings
             )
