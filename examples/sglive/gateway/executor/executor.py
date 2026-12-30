@@ -43,6 +43,7 @@ from gateway.executor.browser import (
     released_on_cancel,
     repeat_key,
 )
+from gateway.executor.browser_observation import BrowserObservations
 from gateway.executor.checks import (
     APPROVE_ALL,
     CAREFUL_WAIT_S,
@@ -850,7 +851,14 @@ class Executor(ModelCalls, PageChecks, BrowserActions):
             client_context = nullcontext(self.http)
         else:
             client_context = httpx.AsyncClient(timeout=60, mounts=DIRECT_LOOPBACK)
+        observations = (
+            BrowserObservations()
+            if settings.action_observation and not DESKTOP and STYLE == "line"
+            else None
+        )
+        self.action_observations = observations
         async with (
+            aclosing(observations) if observations is not None else nullcontext(),
             client_context as client,
             self.drawing(),
             self.conversation(client, resumed),
@@ -2812,6 +2820,17 @@ class Executor(ModelCalls, PageChecks, BrowserActions):
                                 pass
                         else:
                             pass
+                        observe_click = (
+                            observations is not None
+                            and action["action"] == "click"
+                            and not action.get("modifiers")
+                            and not action.get("ask")
+                        )
+                        if observe_click:
+                            # Note (Ziyue Tao): arm before the final target check, never between that check and dispatch.
+                            scope = self.observation_scope()
+                            await observations.begin(scope, self.pixel(action))
+                            moved = moved or self.observation_scope() != scope
                         repeated_click = (
                             click_input is not None
                             and last_successful_click is not None
@@ -3161,6 +3180,14 @@ class Executor(ModelCalls, PageChecks, BrowserActions):
                                 clicked_at = self.pixel(action)
                             elif not DESKTOP and action["action"] == "enter":
                                 needs_settle = True
+                            if observe_click:
+                                await observations.finish(
+                                    self.observation_scope(),
+                                    action_id,
+                                    step,
+                                    len(history),
+                                    line,
+                                )
                             history.append(line)
                             results.append(f"{line}   ok")
                         except browser.SecondClickSkipped as exc:

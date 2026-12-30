@@ -13,6 +13,16 @@ from gateway.native_client import NativeDesktopClient
 ROOT = Path(__file__).parent.parent
 
 
+def test_click_observation_can_be_disabled(tmp_path: Path) -> None:
+    assert config.from_command_line([]).action_observation
+    assert not config.from_command_line(["--no-action-observation"]).action_observation
+    file = tmp_path / "sglive.yaml"
+    file.write_text("action_observation: false\n")
+    args = ["--config", str(file)]
+    assert not config.from_command_line(args).action_observation
+    assert config.from_command_line([*args, "--action-observation"]).action_observation
+
+
 def test_argument_wins_over_file(tmp_path: Path) -> None:
     file = tmp_path / "sglive.yaml"
     file.write_text("max_steps: 30\nvad_rms: 700\nfront_ws: off\ndump_dir:\n")

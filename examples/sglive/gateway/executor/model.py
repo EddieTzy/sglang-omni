@@ -29,6 +29,7 @@ from gateway.executor.actions import (
     parse_tool_call,
 )
 from gateway.executor.browser import is_another_view
+from gateway.executor.browser_observation import BrowserObservations, ObservationScope
 from gateway.executor.click_review import ClickReview
 from gateway.executor.options import (
     ANNOTATE,
@@ -387,6 +388,7 @@ class Asked:
 class ModelCalls:
     """The part of the executor that talks to the model."""
 
+    action_observations: BrowserObservations | None = None
     # The looks before the newest one, for a model that keeps them; line style sends these, never self.messages.
     turns: Sequence[Turn] = ()
     asked = told = Asked()
@@ -1324,6 +1326,14 @@ class ModelCalls:
             offered,
         )
 
+    def observation_scope(self) -> ObservationScope:
+        return (
+            self.page,
+            self.tabs.typing_target,
+            self.may_act.generation,
+            self.browser_zoom,
+        )
+
     def text_elsewhere(self, unseen: Sequence[list[str]]) -> list[str]:
         """The text of the page above, below and in closed parts, and that of earlier views."""
         lines = []
@@ -1460,6 +1470,20 @@ class ModelCalls:
             pass
         if self.kept_screens:
             return await self.kept_text(task, history, controls)
+        description = await self.tabs.describe_for_executor(self.coordinate_range)
+        if self.action_observations is not None:
+            scope = self.observation_scope()
+            observed = await self.action_observations.feedback(scope, history)
+            if (
+                self.observation_scope() == scope
+                and self.may_act.is_set()
+                and not self.stopped.is_set()
+            ):
+                history = observed
+            else:
+                pass
+        else:
+            pass
         # Group before hiding SKIPPED. A skipped action also breaks a run of format errors.
         if not DESKTOP and STYLE == "line":
             compact = []
@@ -1485,7 +1509,7 @@ class ModelCalls:
         shown = [line for line in history[:-1] if not line.startswith("SKIPPED")]
         shown += history[-1:]
         return (
-            f"{REQUEST}{self.clarified_task(task)}\n{await self.tabs.describe_for_executor(self.coordinate_range)}\n{controls and 'Controls:' + chr(10) + controls}"
+            f"{REQUEST}{self.clarified_task(task)}\n{description}\n{controls and 'Controls:' + chr(10) + controls}"
             f"{'Notes:' + chr(10) + (notes or 'none' + chr(10)) if self.takes_notes else ''}Actions already done for what the user now says:\n"
             + ("\n".join(shown[-12:]) or "none")
             + self.speech_context

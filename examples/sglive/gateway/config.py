@@ -188,6 +188,11 @@ class Settings(BaseModel):
         "executor",
         "write the next reply while a click settles",
     )
+    action_observation: bool = option(
+        True,
+        "executor",
+        "show click events and control state changes in browser line mode",
+    )
     executor_check: bool = option(
         False,
         "executor",

@@ -15,9 +15,10 @@ import httpx
 import pytest
 from gateway import config
 from gateway.executor import browser, executor, model, wait
+from gateway.executor.browser_observation import BrowserObservations, ObservationScope
 from gateway.executor.executor import Executor, Tabs
-from gateway.executor.prefill import FramePrefill
-from gateway.executor.requests import data_url
+from gateway.executor.prefill import DraftReply, FramePrefill
+from gateway.executor.requests import data_url, request_key
 from gateway.executor.screen import (
     ScreenSample,
     VisualChange,
@@ -1950,5 +1951,237 @@ def test_a_scroll_on_a_page_that_hangs_still_succeeds():
             started = time.perf_counter()
             await runner.execute({"action": "scroll", "dy": 300})
             assert time.perf_counter() - started < 3
+
+    asyncio.run(run())
+
+
+def test_action_observations_recheck_for_drafts_without_changing_history() -> None:
+    async def run() -> None:
+        async with browser_page(
+            """<label style="position:absolute;inset:0"><input type=checkbox>Enable</label>"""
+        ) as page:
+            runner = runner_for(page)
+            observations = BrowserObservations()
+            runner.action_observations = observations
+            scope = runner.observation_scope()
+            line = "click 100 100 Enable"
+            history = [
+                line + "   NO EFFECT: the screen did not change   other feedback"
+            ]
+            original = history.copy()
+            try:
+                await observations.begin(scope, (120, 120))
+                await page.mouse.click(120, 120)
+                await observations.finish(scope, 1, 0, 0, line)
+                body = await runner.step_request("Enable", history, b"frame")
+                text = await runner.step_text("Enable", history)
+                assert body["messages"][-1]["content"][-1]["text"] == text
+                assert "checked off -> on; now on" in text
+                assert "other feedback" in text and "NO EFFECT" not in text
+                await page.locator("input").evaluate("e=>e.checked=false")
+                updated = await runner.step_request("Enable", history, b"frame")
+                assert request_key(updated) != request_key(body)
+                async with httpx.AsyncClient() as client:
+                    cache = FramePrefill(runner.base_url, client, runner.emit)
+                    stale = DraftReply()
+                    stale.is_sent = True
+                    cache.replies[request_key(body)] = stale
+                    assert cache.take(updated) is None
+                    assert stale.outcome == "cancelled"
+                text = await runner.step_text("Enable", history)
+                assert "checked off -> on; now off" in text and "NO EFFECT" in text
+                await page.locator("input").evaluate(
+                    "e=>e.replaceWith(e.cloneNode(true))"
+                )
+                assert "now unknown" in await runner.step_text("Enable", history)
+                assert history == original
+                runner.may_act.clear()
+                runner.may_act.set()
+                assert "click event" not in await runner.step_text("Enable", history)
+            finally:
+                await observations.aclose()
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("interrupt_first", [True, False])
+def test_action_observation_cannot_dispatch_across_a_hold(
+    monkeypatch: pytest.MonkeyPatch, interrupt_first: bool
+) -> None:
+    armed = asyncio.Event()
+    resume = asyncio.Event()
+    begin = BrowserObservations.begin
+
+    async def blocked(
+        self: BrowserObservations, scope: ObservationScope, point: tuple[float, float]
+    ) -> None:
+        await begin(self, scope, point)
+        armed.set()
+        await resume.wait()
+
+    async def replies(
+        self: Executor, client: httpx.AsyncClient, image: str, text: str
+    ) -> AsyncIterator[str]:
+        yield "click 100 100 Run\n" if not armed.is_set() else "done Finished"
+
+    monkeypatch.setattr(
+        executor,
+        "settings",
+        executor.settings.model_copy(update={"action_observation": True}),
+    )
+    monkeypatch.setattr(BrowserObservations, "begin", blocked)
+    monkeypatch.setattr(Executor, "deltas", replies)
+
+    async def run() -> None:
+        async with browser_page(
+            """<button style="position:absolute;inset:0" onclick="document.title+='x'">Run</button>"""
+        ) as page:
+            runner = runner_for(page)
+            task = asyncio.create_task(runner.run("Click Run"))
+            await asyncio.wait_for(armed.wait(), 5)
+            if interrupt_first:
+                runner.may_act.clear()
+                runner.may_act.set()
+            else:
+                pass
+            resume.set()
+            await asyncio.wait_for(task, 5)
+            assert await page.title() == ("" if interrupt_first else "x")
+            assert not runner.action_observations.targets
+            assert runner.action_observations.pending is None
+            other = runner_for(page)
+            assert "click event observed" not in await other.step_text("new task", [])
+
+    asyncio.run(run())
+
+
+def test_click_observation_keeps_delivery_separate_from_state() -> None:
+    async def run() -> None:
+        async with browser_page(
+            """<button aria-pressed="false" style="position:absolute;inset:0">Apply</button>"""
+        ) as page:
+            runner = runner_for(page)
+            observations = BrowserObservations()
+            scope = runner.observation_scope()
+            history = []
+            try:
+                for index in range(2):
+                    await observations.begin(scope, (100, 100))
+                    await page.mouse.click(100, 100)
+                    line = "click 100 100 Apply"
+                    await observations.finish(scope, index + 1, 0, index, line)
+                    history.append(line)
+                    if index == 0:
+                        await page.locator("button").evaluate("e=>e.ariaPressed='true'")
+                    else:
+                        pass
+                first, second = await observations.feedback(scope, history)
+                assert "#1 click event observed; pressed off -> off; now on" in first
+                assert "#2 click event observed; pressed on -> on; now on" in second
+                await page.evaluate("location.hash='next'")
+                after = await observations.feedback(scope, history)
+                assert after == history
+            finally:
+                await observations.aclose()
+
+    asyncio.run(run())
+
+
+def test_click_observation_cancellation_closes_pending_listener(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def run() -> None:
+        async with browser_page(
+            '<input type=checkbox style="position:absolute;inset:0;width:100%;height:100%">'
+        ) as page:
+            runner = runner_for(page)
+            armed = asyncio.Event()
+            begin = BrowserObservations.begin
+
+            async def pause(
+                self: BrowserObservations,
+                scope: ObservationScope,
+                point: tuple[float, float],
+            ) -> None:
+                await begin(self, scope, point)
+                armed.set()
+                await asyncio.Event().wait()
+
+            async def reply(
+                self: Executor, client: httpx.AsyncClient, image: str, text: str
+            ) -> AsyncIterator[str]:
+                yield "click 100 100\n"
+
+            monkeypatch.setattr(
+                executor,
+                "settings",
+                executor.settings.model_copy(update={"action_observation": True}),
+            )
+            monkeypatch.setattr(Executor, "deltas", reply)
+            monkeypatch.setattr(BrowserObservations, "begin", pause)
+            task = asyncio.create_task(runner.run("Click the checkbox"))
+            await asyncio.wait_for(armed.wait(), 5)
+            task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await asyncio.wait_for(task, 5)
+            assert not await page.locator("input").is_checked()
+            assert runner.action_observations.pending is None
+            assert not runner.action_observations.targets
+
+    asyncio.run(run())
+
+
+def test_click_observation_timeout_preserves_original_feedback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def run() -> None:
+        async with browser_page(
+            '<button style="position:absolute;inset:0">Test</button>'
+        ) as page:
+            runner = runner_for(page)
+            records = BrowserObservations()
+            scope = runner.observation_scope()
+            line = "click 100 100 Test"
+            await records.begin(scope, (100, 100))
+            await page.mouse.click(100, 100)
+            await records.finish(scope, 1, 0, 0, line)
+            try:
+                assert "state unknown" in (await records.feedback(scope, [line]))[0]
+                with monkeypatch.context() as m:
+                    m.setattr(page, "evaluate", AsyncMock(side_effect=TimeoutError))
+                    assert await records.feedback(scope, [line]) == [line]
+                assert (
+                    "click event observed" in (await records.feedback(scope, [line]))[0]
+                )
+            finally:
+                await records.aclose()
+
+    asyncio.run(run())
+
+
+def test_action_observation_radio_group_records_immediate_and_later_values() -> None:
+    async def run() -> None:
+        async with browser_page(
+            """<style>input{position:absolute;left:20px;top:10px;width:60px;height:60px}</style>
+        <input type=radio name=choice value=private-A>
+        <input type=radio name=choice value=private-B style="left:120px">"""
+        ) as page:
+            runner = runner_for(page)
+            scope = runner.observation_scope()
+            records = BrowserObservations()
+            history = []
+            try:
+                for index, x in enumerate((45, 145)):
+                    await records.begin(scope, (x, 35))
+                    await page.mouse.click(x, 35)
+                    line = f"click {x} 35"
+                    await records.finish(scope, index + 1, 0, index, line)
+                    history.append(line)
+                first, second = await records.feedback(scope, history)
+                assert "checked off -> on; now off" in first
+                assert "checked off -> on; now on" in second
+                assert "private" not in first + second
+            finally:
+                await records.aclose()
 
     asyncio.run(run())
