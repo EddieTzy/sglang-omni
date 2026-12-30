@@ -20,20 +20,29 @@ class ActionObservation:
     after: State
     current: State
 
-    def annotate(self, line: str) -> str:
+    def annotate(self, line: str, *, latest: bool = True) -> str:
         """Annotate a copy of the matching history line, never the loop detector's input."""
         action, note = history_parts(line)
         delivery = "click event observed" if self.received else "delivery unknown"
         detail = f"#{self.action_id} {delivery}"
         if self.field:
-            detail += (
-                f"; {self.field} {self.before} -> {self.after}; now {self.current}"
-            )
-            if (
+            changed = (
                 self.received
                 and self.before in ("on", "off")
                 and self.after in ("on", "off")
-                and self.before != self.after == self.current
+                and self.before != self.after
+            )
+            if latest and changed and self.current == self.before:
+                detail += f"; {self.field} now {self.current}. The change did not persist. Recheck the requested state before finishing."
+            elif latest and self.received and self.current == "unknown":
+                detail += f"; {self.field} now unknown. Result unconfirmed. Recheck the screen before finishing."
+            else:
+                detail += (
+                    f"; {self.field} {self.before} -> {self.after}; now {self.current}"
+                )
+            if (
+                changed
+                and self.after == self.current
                 and (note == NO_EFFECT_NOTE or note.startswith(NO_EFFECT_NOTE + "   "))
             ):
                 note = note.removeprefix(NO_EFFECT_NOTE).removeprefix("   ")

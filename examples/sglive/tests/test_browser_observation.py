@@ -1989,11 +1989,15 @@ def test_action_observations_recheck_for_drafts_without_changing_history() -> No
                     assert cache.take(updated) is None
                     assert stale.outcome == "cancelled"
                 text = await runner.step_text("Enable", history)
-                assert "checked off -> on; now off" in text and "NO EFFECT" in text
+                assert "checked now off. The change did not persist." in text
+                assert "Recheck the requested state" in text and "NO EFFECT" in text
+                assert "off -> on" not in text
                 await page.locator("input").evaluate(
                     "e=>e.replaceWith(e.cloneNode(true))"
                 )
-                assert "now unknown" in await runner.step_text("Enable", history)
+                replaced = await runner.step_text("Enable", history)
+                assert "now unknown. Result unconfirmed." in replaced
+                assert "Recheck the screen" in replaced and "off -> on" not in replaced
                 assert history == original
                 runner.may_act.clear()
                 runner.may_act.set()
@@ -2178,9 +2182,43 @@ def test_action_observation_radio_group_records_immediate_and_later_values() -> 
                     await records.finish(scope, index + 1, 0, index, line)
                     history.append(line)
                 first, second = await records.feedback(scope, history)
-                assert "checked off -> on; now off" in first
+                assert "checked now off. The change did not persist." in first
                 assert "checked off -> on; now on" in second
                 assert "private" not in first + second
+            finally:
+                await records.aclose()
+
+    asyncio.run(run())
+
+
+def test_request_to_clear_a_checkbox_and_then_reselect_it() -> None:
+    async def run() -> None:
+        async with browser_page(
+            """<input type=checkbox checked style="position:absolute;top:0;left:0;width:80px;height:80px">"""
+        ) as page:
+            runner = runner_for(page)
+            scope = runner.observation_scope()
+            records = BrowserObservations()
+            history: list[str] = []
+            try:
+                for index in range(2):
+                    line = "click 40 40"
+                    await records.begin(scope, (40, 40))
+                    await page.mouse.click(40, 40)
+                    await records.finish(scope, index + 1, 0, index, line)
+                    history.append(line)
+                    shown = await records.feedback(scope, history)
+                    assert all("Recheck" not in item for item in shown)
+                    if index == 0:
+                        assert "checked on -> off; now off" in shown[0]
+                        await page.locator("input").evaluate("e => e.checked = true")
+                        reverted = await records.feedback(scope, history)
+                        assert (
+                            "checked now on. The change did not persist." in reverted[0]
+                        )
+                        await page.locator("input").evaluate("e => e.checked = false")
+                    else:
+                        assert "checked off -> on; now on" in shown[1]
             finally:
                 await records.aclose()
 

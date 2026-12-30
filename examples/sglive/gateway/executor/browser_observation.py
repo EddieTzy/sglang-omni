@@ -62,7 +62,7 @@ WATCH = r"""([x, y]) => {
   }, options);
   const timer = setTimeout(close, 2000);
   function close() { clearTimeout(timer); abort.abort(); }
-  return {read, close, url, finish() {
+  return {node, read, close, url, finish() {
     close();
     if (ambiguous || !down || url !== location.href) return null;
     return {received,field,before,after:read()};
@@ -149,8 +149,10 @@ class BrowserObservations:
         indices = list(self.targets)
         try:
             async with asyncio.timeout(READ_LIMIT_S):
-                values = await scope[0].evaluate(
-                    "items=>items.every(o=>o.url===location.href) ? items.map(o=>o.read()) : null",
+                readings = await scope[0].evaluate(
+                    """items => items.every(o => o.url === location.href) ? items.map((o, i) => [
+                        o.read(), !items.slice(i + 1).some(next => next.node === o.node)
+                    ]) : null""",
                     [entry[0] for entry in self.targets.values()],
                 )
         except (PlaywrightError, TimeoutError) as error:
@@ -159,18 +161,24 @@ class BrowserObservations:
         if (
             self.scope != scope
             or indices != list(self.targets)
-            or not isinstance(values, list)
-            or len(values) != len(indices)
-            or any(value not in ("on", "off", "busy", "unknown") for value in values)
+            or not isinstance(readings, list)
+            or len(readings) != len(indices)
+            or any(
+                not isinstance(item, list)
+                or len(item) != 2
+                or item[0] not in ("on", "off", "busy", "unknown")
+                or not isinstance(item[1], bool)
+                for item in readings
+            )
         ):
             return history
         shown = history.copy()
-        for index, value in zip(indices, values, strict=True):
+        for index, (value, latest) in zip(indices, readings, strict=True):
             _, line, observation = self.targets[index]
             if index < len(history) and (
                 history[index] == line or history[index].startswith(line + "   ")
             ):
                 shown[index] = replace(observation, current=value).annotate(
-                    history[index]
+                    history[index], latest=latest
                 )
         return shown
