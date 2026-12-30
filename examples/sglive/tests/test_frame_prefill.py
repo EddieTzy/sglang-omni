@@ -9,6 +9,7 @@ from collections.abc import AsyncIterator, Iterator, Sequence
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
+import pytest
 from gateway.executor import browser, executor
 from gateway.executor import prefill as executor_prefill
 from gateway.executor import requests as executor_requests
@@ -19,6 +20,8 @@ from gateway.executor.requests import line_body
 from gateway.executor.screen import ScreenSample
 from gateway.executor.tabs import Tabs
 from PIL import Image
+
+pytestmark = pytest.mark.usefixtures("without_action_observation")
 
 
 def jpeg(shade: int) -> bytes:

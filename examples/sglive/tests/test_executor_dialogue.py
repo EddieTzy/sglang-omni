@@ -26,6 +26,8 @@ from patching import patch_all
 from PIL import Image, ImageDraw, ImageFont
 from playwright.async_api import Error as PlaywrightError
 
+pytestmark = pytest.mark.usefixtures("without_action_observation")
+
 
 def test_cli_main_enables_execution_and_asks_free_text_separately_from_confirmation(
     monkeypatch: pytest.MonkeyPatch,

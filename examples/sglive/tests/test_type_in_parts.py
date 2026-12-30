@@ -18,6 +18,8 @@ from patching import patch_all
 from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import Page, async_playwright
 
+pytestmark = pytest.mark.usefixtures("without_action_observation")
+
 FIELDS = """<body style="margin:0"><textarea style="width:100%;height:300px"></textarea>
 <input aria-label=Other><script>window.letters=0;document.onkeydown=e=>{if(e.key.length===1&&!e.ctrlKey&&!e.metaKey)window.letters++}</script>"""
 # An editor of paragraphs. With drops=true it loses lines that are entered after others, as Lexical does.

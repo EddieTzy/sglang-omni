@@ -14,6 +14,8 @@ from gateway.executor.tabs import Tabs
 from patching import patch_all
 from PIL import Image
 
+pytestmark = pytest.mark.usefixtures("without_action_observation")
+
 
 def frame(shade: int) -> bytes:
     output = io.BytesIO()

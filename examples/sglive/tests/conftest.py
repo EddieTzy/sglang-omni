@@ -28,3 +28,14 @@ def downloads(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     else:
         pass
     return folder
+
+
+@pytest.fixture
+def without_action_observation(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep scripted page doubles and exact histories independent of DOM observations."""
+    executor = sys.modules["gateway.executor.executor"]
+    monkeypatch.setattr(
+        executor,
+        "settings",
+        executor.settings.model_copy(update={"action_observation": False}),
+    )

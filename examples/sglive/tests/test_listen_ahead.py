@@ -22,6 +22,8 @@ from PIL import Image
 from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import async_playwright
 
+pytestmark = pytest.mark.usefixtures("without_action_observation")
+
 PAGE = """<input id=name placeholder=Name style="position:absolute;left:100px;top:100px;width:300px">
 <button id=send style="position:absolute;left:100px;top:300px" onclick="document.title='sent'">Send</button>
 <form method=post onsubmit="event.preventDefault();document.title='submitted'">
