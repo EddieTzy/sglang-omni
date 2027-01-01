@@ -15,6 +15,7 @@ from itertools import groupby
 import anthropic
 import httpx
 from gateway.config import settings
+from gateway.executor.action_observation import VisibleControl
 from gateway.executor.actions import (
     EXECUTOR_PARAMETERS,
     LINE_COMMANDS,
@@ -945,7 +946,7 @@ class ModelCalls:
                 async for action, call in stream:
                     yield action, call
             return
-        text = await self.step_text(task, history) + note
+        text = await self.frame_text(task, history, shot) + note
         # Before the request, so a step that is interrupted or fails is in the log too.
         self.dump_told(text)
         self.last_reply = self.last_reasoning = self.last_tool_calls = (
@@ -1420,7 +1421,56 @@ class ModelCalls:
         )
         return CONTROLS_HELP + "".join(lines)
 
-    async def step_text(self, task: str, history: list[str], *, controls=None) -> str:
+    async def frame_text(
+        self, task: str, history: list[str], shot: bytes, *, controls=None
+    ) -> str:
+        """Use the same observation boundary for a draft and its live request."""
+        if (
+            self.action_observations is not None
+            and self.action_observations.frame is shot
+        ):
+            return await self.step_text(task, history, controls=controls, shot=shot)
+        elif controls is not None:
+            return await self.step_text(task, history, controls=controls)
+        else:
+            return await self.step_text(task, history)
+
+    def current_control_text(self, visible: list[VisibleControl], listed: str) -> str:
+        """Quote only current controls already disclosed in this frame's page list."""
+        if not visible or not listed:
+            return ""
+        lines = listed.splitlines()
+        selected = []
+        for control in sorted(visible, key=lambda reading: (reading.y, reading.x)):
+            point = self.shown_point(control.x, control.y)
+            matches = [line for line in lines if line.startswith(point + " ")]
+            if len(matches) != 1:
+                return ""
+            line = matches[0]
+            name = json.dumps(control.name, ensure_ascii=False)
+            if not line.removeprefix(point + " ").partition(" ")[2].startswith(
+                name + " "
+            ) or ORDERS_TO_ASSISTANTS.search(line):
+                return ""
+            state = control.state
+            if control.field == "checked":
+                state = "checked" if state == "on" else "not checked"
+            else:
+                pass
+            if state not in line.rpartition(" (")[2].removesuffix(")").split(", "):
+                return ""
+            elif line not in selected:
+                selected.append(line)
+            else:
+                pass
+        return (
+            "\nCurrent visible controls (independent of earlier clicks):\n"
+            + "\n".join(selected)
+        )
+
+    async def step_text(
+        self, task: str, history: list[str], *, controls=None, shot: bytes | None = None
+    ) -> str:
         table = self.table if controls is None else controls
         controls = "".join(
             f"#{number} {entry['role']} {entry['name']}{entry.get('state', '')}\n"
@@ -1471,15 +1521,22 @@ class ModelCalls:
         if self.kept_screens:
             return await self.kept_text(task, history, controls)
         description = await self.tabs.describe_for_executor(self.coordinate_range)
+        current_controls = ""
         if self.action_observations is not None:
+            observations = self.action_observations
             scope = self.observation_scope()
-            observed = await self.action_observations.feedback(scope, history)
+            visible: list[VisibleControl] = []
+            observed = await observations.feedback(
+                scope, history, shot=shot, visible=visible
+            )
             if (
-                self.observation_scope() == scope
+                observations is self.action_observations
+                and self.observation_scope() == scope
                 and self.may_act.is_set()
                 and not self.stopped.is_set()
             ):
                 history = observed
+                current_controls = self.current_control_text(visible, listed)
             else:
                 pass
         else:
@@ -1512,6 +1569,7 @@ class ModelCalls:
             f"{REQUEST}{self.clarified_task(task)}\n{description}\n{controls and 'Controls:' + chr(10) + controls}"
             f"{'Notes:' + chr(10) + (notes or 'none' + chr(10)) if self.takes_notes else ''}Actions already done for what the user now says:\n"
             + ("\n".join(shown[-12:]) or "none")
+            + current_controls
             + self.speech_context
         )
 
@@ -1541,11 +1599,7 @@ class ModelCalls:
         self, task: str, history: list[str], shot: bytes, *, controls=None
     ) -> dict:
         """The body a line-style step sends; prefill and claim use it, so they follow any change of layout."""
-        text = (
-            await self.step_text(task, history)
-            if controls is None
-            else await self.step_text(task, history, controls=controls)
-        )
+        text = await self.frame_text(task, history, shot, controls=controls)
         return self.request(
             line_body(
                 self.model,

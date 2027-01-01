@@ -2266,3 +2266,163 @@ def test_detached_click_rechecks_only_a_new_control_with_the_same_role_and_name(
                 await records.aclose()
 
     asyncio.run(run())
+
+
+def test_scroll_preserves_the_control_and_reports_a_real_rollback() -> None:
+    """Scrolling the field away from its click position used to give an unknown reading."""
+
+    async def run() -> None:
+        async with browser_page(
+            """<!doctype html><style>
+        body {margin:0;height:2000px}
+        section {position:absolute;top:120px;width:400px;height:260px;overflow:auto}
+        article {height:900px;width:900px}
+        input {position:absolute;top:150px;left:220px;width:40px;height:40px;margin:0}
+        </style><section id=panel><article data-key=original>
+        <input type=checkbox id=flag aria-label=Flag></article></section>"""
+        ) as page:
+            observer = BrowserObservations()
+            scope = runner_for(page).observation_scope()
+            line = "click 240 290 Flag"
+            try:
+                await observer.begin(scope, (240, 290))
+                await page.mouse.click(240, 290)
+                await observer.finish(scope, 1, 0, 0, line)
+                await page.evaluate("scrollBy(0,50);panel.scrollBy(70,60)")
+                (checked,) = await observer.feedback(scope, [line])
+                assert "checked off -> on; now on" in checked
+                await page.evaluate("flag.checked=false")
+                (reverted,) = await observer.feedback(scope, [line])
+                assert "checked now off. The change did not persist." in reverted
+                await page.evaluate("flag.parentElement.dataset.key='different'")
+                (recycled,) = await observer.feedback(scope, [line])
+                assert "checked now unknown" in recycled
+                await page.evaluate(
+                    """flag.parentElement.dataset.key='original';
+                    document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;inset:0"></div>')"""
+                )
+                (covered,) = await observer.feedback(scope, [line])
+                assert "checked now unknown" in covered
+            finally:
+                await observer.aclose()
+
+    asyncio.run(run())
+
+
+def test_step_change_and_replacement_states_are_separate_from_clicks() -> None:
+    """A diff for both clicks was shown as a result of only the last one."""
+
+    async def run() -> None:
+        async with browser_page(
+            """<!doctype html><style>body{margin:0}
+        button{height:80px;width:150px}</style><section id=panel>
+        <button aria-pressed=false onclick="this.ariaPressed='true'">Grid</button><button
+        aria-pressed=false onclick="panel.replaceChildren(...[...panel.children].reverse().map(e=>e.cloneNode(true)))">Guides</button>
+        </section>"""
+        ) as page:
+            runner = runner_for(page)
+            observer = BrowserObservations()
+            runner.action_observations = observer
+            scope = runner.observation_scope()
+            history = ["click 40 40 Grid", "click 180 40 Guides"]
+            try:
+                for i, x in enumerate((40, 180)):
+                    await observer.begin(scope, (x, 40))
+                    await page.mouse.click(x, 40)
+                    await observer.finish(scope, i + 1, 0, i, history[i])
+                history[-1] += "   NEW ON THE PAGE: Grid selected"
+                before = history.copy()
+                shot = await runner.screenshot()
+                text = await runner.frame_text("Enable both", history, shot)
+                assert text.count("pressed now unknown") == 2
+                assert text.count("Recheck") == 1
+                assert "Recheck #1, #2 before finishing." in text
+                assert (
+                    "\nScreen after this group: NEW ON THE PAGE: Grid selected" in text
+                )
+                state = text.split(
+                    "Current visible controls (independent of earlier clicks):\n"
+                )[1]
+                assert '"Grid" (on)' in state and '"Guides" (off)' in state
+                assert state.index("Guides") < state.index("Grid")
+                assert history == before
+                preview = await runner.step_request("Enable both", history, shot)
+                assert preview["messages"][-1]["content"][-1]["text"] == text
+                assert "Current visible controls" not in await runner.frame_text(
+                    "Enable both", history, b"other"
+                )
+                await page.evaluate(
+                    "panel.firstElementChild.ariaPressed='true';panel.firstElementChild.ariaPressed='false'"
+                )
+                assert "Current visible controls" not in await runner.frame_text(
+                    "Enable both", history, shot
+                )
+                await page.evaluate(
+                    "panel.append(panel.lastElementChild.cloneNode(true))"
+                )
+                ambiguous = await runner.frame_text(
+                    "Enable both", history, await runner.screenshot()
+                )
+                assert "Current visible controls" not in ambiguous
+                assert ambiguous.count("pressed now unknown") == 2
+                truncated = await runner.step_text(
+                    "Enable both", history + ["wait"] * 11
+                )
+                assert (
+                    "Recheck #1" not in truncated and "Recheck the screen" in truncated
+                )
+            finally:
+                await observer.aclose()
+
+    asyncio.run(run())
+
+
+def test_interruption_while_reading_a_replacement(monkeypatch) -> None:
+    """A read started before an interruption must not annotate a resumed request."""
+
+    async def run() -> None:
+        async with browser_page(
+            """<button aria-pressed=false style="width:120px;height:80px"
+            onclick="this.replaceWith(this.cloneNode(true))">Guides</button>"""
+        ) as page:
+            runner = runner_for(page)
+            observer = BrowserObservations()
+            runner.action_observations = observer
+            scope = runner.observation_scope()
+            line = "click 40 40 Guides"
+            ready, resume = asyncio.Event(), asyncio.Event()
+            evaluate = page.evaluate
+
+            async def delayed(expression, *args, **kwargs):
+                result = await evaluate(expression, *args, **kwargs)
+                if "o.snapshot(" in expression:
+                    ready.set()
+                    await resume.wait()
+                return result
+
+            try:
+                await observer.begin(scope, (40, 40))
+                await page.mouse.click(40, 40)
+                await observer.finish(scope, 1, 0, 0, line)
+                shot = await runner.screenshot()
+                assert "Current visible controls" in await runner.frame_text(
+                    "Enable guides", [line], shot
+                )
+                monkeypatch.setattr(page, "evaluate", delayed)
+                async with asyncio.TaskGroup() as group:
+                    pending = group.create_task(
+                        runner.frame_text("Enable guides", [line], shot)
+                    )
+                    await asyncio.wait_for(ready.wait(), 3)
+                    runner.may_act.clear()
+                    runner.may_act.set()
+                    resume.set()
+                assert "click event observed" not in pending.result()
+                assert "Current visible controls" not in pending.result()
+                assert await observer.feedback(runner.observation_scope(), [line]) == [
+                    line
+                ]
+            finally:
+                await observer.aclose()
+
+    asyncio.run(run())

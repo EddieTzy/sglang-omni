@@ -515,6 +515,25 @@ class Executor(ModelCalls, PageChecks, BrowserActions):
     def page(self) -> Page:
         return self.tabs.page
 
+    async def capture(self) -> bytes:
+        observations = self.action_observations
+        if observations is None or not observations.targets:
+            return await super().capture()
+        scope = self.observation_scope()
+        revision = await observations.before_capture(scope)
+        shot = await super().capture()
+        if (
+            observations.revision == revision
+            and observations is self.action_observations
+            and observations.scope == scope == self.observation_scope()
+            and self.may_act.is_set()
+            and not self.stopped.is_set()
+        ):
+            observations.frame = shot
+        else:
+            pass
+        return shot
+
     def adaptive_wait_enabled(self) -> bool:
         return EVENT_DRIVEN and (not DESKTOP or MACOS) and STYLE == "line"
 
@@ -3183,7 +3202,7 @@ class Executor(ModelCalls, PageChecks, BrowserActions):
                             if observe_click:
                                 await observations.finish(
                                     self.observation_scope(),
-                                    action_id,
+                                    self.action_id,
                                     step,
                                     len(history),
                                     line,
