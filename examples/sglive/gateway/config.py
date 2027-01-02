@@ -191,7 +191,7 @@ class Settings(BaseModel):
     action_observation: bool = option(
         True,
         "executor",
-        "show click events and control state changes in browser line mode",
+        "report uncertain clicks and inconsistent control states in browser line mode",
     )
     executor_check: bool = option(
         False,

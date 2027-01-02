@@ -2140,7 +2140,7 @@ def test_click_observation_timeout_preserves_original_feedback(
 ) -> None:
     async def run() -> None:
         async with browser_page(
-            '<button style="position:absolute;inset:0">Test</button>'
+            '<button aria-pressed="false" style="position:absolute;inset:0">Test</button>'
         ) as page:
             runner = runner_for(page)
             records = BrowserObservations()
@@ -2150,7 +2150,10 @@ def test_click_observation_timeout_preserves_original_feedback(
             await page.mouse.click(100, 100)
             await records.finish(scope, 1, 0, 0, line)
             try:
-                assert "state unknown" in (await records.feedback(scope, [line]))[0]
+                assert (
+                    "pressed off -> off; now off"
+                    in (await records.feedback(scope, [line]))[0]
+                )
                 with monkeypatch.context() as m:
                     m.setattr(page, "evaluate", AsyncMock(side_effect=TimeoutError))
                     assert await records.feedback(scope, [line]) == [line]
@@ -2183,7 +2186,7 @@ def test_action_observation_radio_group_records_immediate_and_later_values() -> 
                     history.append(line)
                 first, second = await records.feedback(scope, history)
                 assert "checked now off. The change did not persist." in first
-                assert "checked off -> on; now on" in second
+                assert second == history[1]
                 assert "private" not in first + second
             finally:
                 await records.aclose()
@@ -2210,7 +2213,7 @@ def test_request_to_clear_a_checkbox_and_then_reselect_it() -> None:
                     shown = await records.feedback(scope, history)
                     assert all("Recheck" not in item for item in shown)
                     if index == 0:
-                        assert "checked on -> off; now off" in shown[0]
+                        assert shown == history
                         await page.locator("input").evaluate("e => e.checked = true")
                         reverted = await records.feedback(scope, history)
                         assert (
@@ -2218,7 +2221,8 @@ def test_request_to_clear_a_checkbox_and_then_reselect_it() -> None:
                         )
                         await page.locator("input").evaluate("e => e.checked = false")
                     else:
-                        assert "checked off -> on; now on" in shown[1]
+                        assert shown[1] == line
+                        assert "checked on -> off; now on" in shown[0]
             finally:
                 await records.aclose()
 
@@ -2290,7 +2294,7 @@ def test_scroll_preserves_the_control_and_reports_a_real_rollback() -> None:
                 await observer.finish(scope, 1, 0, 0, line)
                 await page.evaluate("scrollBy(0,50);panel.scrollBy(70,60)")
                 (checked,) = await observer.feedback(scope, [line])
-                assert "checked off -> on; now on" in checked
+                assert checked == line
                 await page.evaluate("flag.checked=false")
                 (reverted,) = await observer.feedback(scope, [line])
                 assert "checked now off. The change did not persist." in reverted
@@ -2422,6 +2426,54 @@ def test_interruption_while_reading_a_replacement(monkeypatch) -> None:
                 assert await observer.feedback(runner.observation_scope(), [line]) == [
                     line
                 ]
+            finally:
+                await observer.aclose()
+
+    asyncio.run(run())
+
+
+def test_selective_click_feedback_keeps_misses_and_rechecks_hidden_success() -> None:
+    """A kept change can revert between two looks without another click."""
+
+    async def run() -> None:
+        async with browser_page(
+            """<style>body{margin:0}button{width:100px;height:80px}</style>
+            <button>Open</button><button aria-pressed="false" onclick="this.ariaPressed='true'">Grid</button><button aria-pressed="false">Guides</button>"""
+        ) as page:
+            observer = BrowserObservations()
+            scope = runner_for(page).observation_scope()
+            history = ["click 50 40 Open", "click 150 40 Grid", "click 250 40 Guides"]
+            try:
+                for index, line in enumerate(history):
+                    point = (50 + 100 * index, 40)
+                    await observer.begin(scope, point)
+                    await page.mouse.click(*point)
+                    await observer.finish(scope, index + 1, 0, index, line)
+                history[0] += "   NEW ON THE PAGE: Options"
+                original = history.copy()
+                shown = await observer.feedback(scope, history)
+                assert shown[:2] == history[:2]
+                assert (
+                    "#3 click event observed; pressed off -> off; now off" in shown[2]
+                )
+                await page.locator("button").nth(1).evaluate(
+                    "el=>el.ariaPressed='false'"
+                )
+                updated = await observer.feedback(scope, history)
+                assert (
+                    "#2 click event observed; pressed now off. The change did not persist."
+                    in updated[1]
+                )
+                assert updated[2] == shown[2]
+                assert history == original
+                await observer.begin(scope, (50, 40))
+                await page.mouse.move(50, 40)
+                await page.mouse.down()
+                await page.mouse.move(150, 40)
+                await page.mouse.up()
+                await observer.finish(scope, 4, 1, 3, history[0].partition("   ")[0])
+                missed = await observer.feedback(scope, [*history, "click 50 40 Open"])
+                assert "#4 delivery unknown" in missed[-1]
             finally:
                 await observer.aclose()
 

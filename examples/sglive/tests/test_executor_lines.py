@@ -2306,27 +2306,24 @@ CLICKED_CONTROLS = """<style>body > * {position:absolute; left:0; margin:0; widt
 
 
 @pytest.mark.parametrize(
-    "y,note,observed",
+    "y,note",
     [
-        (325, "that is a slider, now at 30 (10 to 50)", True),
-        (425, "that is a slider, now at 7 (0 to 9)", False),
-        (525, "that is a slider, now at NaN (0 to 100)", False),
-        (625, "NO EFFECT: the screen did not change", True),
+        (325, "that is a slider, now at 30 (10 to 50)"),
+        (425, "that is a slider, now at 7 (0 to 9)"),
+        (525, "that is a slider, now at NaN (0 to 100)"),
+        (625, "NO EFFECT: the screen did not change"),
     ],
     ids=["slider", "drawn slider", "words", "button"],
 )
 def test_a_click_on_a_slider_says_where_it_stands(
-    monkeypatch: pytest.MonkeyPatch, y: int, note: str, observed: bool
+    monkeypatch: pytest.MonkeyPatch, y: int, note: str
 ) -> None:
     """The model was told that a slider is a text field, which it should submit."""
 
     async def check(page, runner, answer, texts) -> None:
-        action, feedback, *receipts = texts[2].splitlines()[-1].split("   ")
+        action, feedback = texts[2].splitlines()[-1].split("   ")
         assert action == f"click 156 {y}" and feedback.startswith("NO EFFECT: ")
         assert feedback.split("; ")[-1].endswith(note)
-        assert receipts == (
-            ["#2 click event observed; state unknown"] if observed else []
-        )
 
     click = f"click 156 {y}\n"
     run_script(monkeypatch, [click, click, "done"], check, CLICKED_CONTROLS)
@@ -6373,8 +6370,9 @@ def test_snap_stays_within_the_hit_frame_and_handles_slots_padding_and_labels(
 
 
 @pytest.mark.parametrize("enabled", [True, False])
+@pytest.mark.parametrize("changes", [True, False])
 def test_click_observations_belong_to_their_actions(
-    monkeypatch: pytest.MonkeyPatch, enabled: bool
+    monkeypatch: pytest.MonkeyPatch, enabled: bool, changes: bool
 ) -> None:
     if not enabled:
         monkeypatch.setattr(
@@ -6385,6 +6383,10 @@ def test_click_observations_belong_to_their_actions(
     content = """<style>button{position:absolute;top:50px;width:120px;height:80px}</style>
     <button style="left:40px" aria-pressed="false" onclick="this.ariaPressed='true'">Grid</button>
     <button style="left:240px" role="switch" aria-checked="true" onclick="this.ariaChecked='false'">Clip</button>"""
+    if not changes:
+        content = content.replace("this.ariaChecked='false'", "void 0")
+    else:
+        pass
 
     async def check(
         page: Page, runner: Executor, answer: str, texts: list[str]
@@ -6393,14 +6395,17 @@ def test_click_observations_belong_to_their_actions(
         assert (
             await page.locator("button").first.get_attribute("aria-pressed") == "true"
         )
-        assert (
-            await page.locator("button").last.get_attribute("aria-checked") == "false"
+        assert await page.locator("button").last.get_attribute("aria-checked") == (
+            "false" if changes else "true"
         )
         assert "click event observed" not in texts[0]
-        if enabled:
-            assert "#1 click event observed; pressed off -> on; now on" in texts[1]
-            assert "#2 click event observed; checked on -> off; now off" in texts[1]
-            assert "NO EFFECT" not in texts[1]
+        assert (
+            "click 100 90 Grid" in texts[1]
+            and "#1 click event observed" not in texts[1]
+        )
+        assert "click 300 90 Clip" in texts[1]
+        if enabled and not changes:
+            assert "#2 click event observed; checked on -> on; now on" in texts[1]
         else:
             assert "click event observed" not in texts[1]
 

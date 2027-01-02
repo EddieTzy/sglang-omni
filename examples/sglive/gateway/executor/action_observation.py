@@ -21,6 +21,15 @@ class ActionObservation:
     after: State
     current: State | Literal["gone"]
 
+    @property
+    def changed(self) -> bool:
+        return (
+            self.received
+            and self.before in ("on", "off")
+            and self.after in ("on", "off")
+            and self.before != self.after
+        )
+
     def annotate(
         self,
         line: str,
@@ -33,15 +42,9 @@ class ActionObservation:
         delivery = "click event observed" if self.received else "delivery unknown"
         detail = f"#{self.action_id} {delivery}"
         if self.field:
-            changed = (
-                self.received
-                and self.before in ("on", "off")
-                and self.after in ("on", "off")
-                and self.before != self.after
-            )
             if self.current == "gone":
                 detail += "; control no longer present"
-            elif latest and changed and self.current == self.before:
+            elif latest and self.changed and self.current == self.before:
                 detail += f"; {self.field} now {self.current}. The change did not persist. Recheck the requested state before finishing."
             elif latest and self.received and self.current == "unknown":
                 detail += f"; {self.field} now unknown{recheck}"
@@ -50,7 +53,7 @@ class ActionObservation:
                     f"; {self.field} {self.before} -> {self.after}; now {self.current}"
                 )
             if (
-                changed
+                self.changed
                 and self.after == self.current
                 and (note == NO_EFFECT_NOTE or note.startswith(NO_EFFECT_NOTE + "   "))
             ):
@@ -95,8 +98,22 @@ def render_observations(
     visible: list[VisibleControl] | None,
 ) -> list[str]:
     """Render only recorded actions in the visible history; leave dispatch and loop detection untouched."""
+    # Note (Ziyue Tao): filter only this view. A later look may reveal that a change reverted.
+    selected = []
+    for reading in readings:
+        observation = reading.observation
+        if observation.received and observation.field is None:
+            continue
+        if (
+            reading.latest
+            and observation.changed
+            and observation.after == observation.current
+            and "NO EFFECT:" not in history[reading.index]
+        ):
+            continue
+        selected.append(reading)
     shown = history.copy()
-    pending = [reading for reading in readings if reading.unresolved]
+    pending = [reading for reading in selected if reading.unresolved]
     if visible is not None and all(reading.visible is not None for reading in pending):
         visible.extend(
             reading.visible for reading in pending if reading.visible is not None
@@ -104,7 +121,7 @@ def render_observations(
     else:
         pass
     reminders = ", ".join(f"#{reading.observation.action_id}" for reading in pending)
-    for _, group in groupby(readings, key=lambda reading: reading.observation.step):
+    for _, group in groupby(selected, key=lambda reading: reading.observation.step):
         batch = list(group)
         last = batch[-1]
         # Note (Ziyue Tao): the page diff covers the entire step, even when the last click missed.
